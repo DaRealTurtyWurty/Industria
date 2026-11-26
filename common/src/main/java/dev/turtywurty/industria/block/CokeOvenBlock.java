@@ -7,6 +7,7 @@ import dev.turtywurty.industria.init.ModBlockEntityTypes;
 import dev.turtywurty.industria.init.ModParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,6 +49,16 @@ public class CokeOvenBlock extends IndustriaBlock {
         level.addParticle(ModParticleTypes.COKE_OVEN_SMOKE.get(),
             chimney.x + random.triangle(0, 0.1), chimney.y, chimney.z + random.triangle(0, 0.1),
             random.triangle(0, 0.004), 0.03 + random.nextDouble() * 0.008, random.triangle(0, 0.004));
+
+        Vec3 fire = Vec3.atBottomCenterOf(pos.relative(facing.getClockWise()))
+            .relative(facing, 0.5).add(1, 0.5, 0.175);
+        for (int i = 0; i < random.nextInt(2, 10); i++) {
+            float xOffset = random.nextFloat() * 1.5f - 0.75f;
+            float zOffset = random.nextFloat() * 0.5f - 0.25f;
+            level.addParticle(ParticleTypes.FLAME,
+                    fire.x + xOffset, fire.y, fire.z + zOffset,
+                    random.triangle(0, 0.004), 0.03 + random.nextDouble() * 0.008, random.triangle(0, 0.004));
+        }
     }
 
     private static VoxelShape createShape() {

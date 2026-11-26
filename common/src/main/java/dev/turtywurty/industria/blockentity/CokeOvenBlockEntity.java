@@ -336,6 +336,18 @@ public class CokeOvenBlockEntity extends IndustriaMultiblockControllerBlockEntit
         return this.wrappedFluidStorage.getStorage(Direction.NORTH);
     }
 
+    public SyncingSimpleInventory getInputInventory() {
+        return (SyncingSimpleInventory) this.wrappedInventoryStorage.getInventory(Direction.UP);
+    }
+
+    public SyncingSimpleInventory getFuelInventory() {
+        return (SyncingSimpleInventory) this.wrappedInventoryStorage.getInventory(Direction.SOUTH);
+    }
+
+    public SyncingSimpleInventory getOutputInventory() {
+        return (SyncingSimpleInventory) this.wrappedInventoryStorage.getInventory(Direction.DOWN);
+    }
+
     public @Nullable SyncingFluidStorage getFluidProvider(@Nullable Direction direction) {
         return isFormed() ? null : this.wrappedFluidStorage.getStorage(direction);
     }
