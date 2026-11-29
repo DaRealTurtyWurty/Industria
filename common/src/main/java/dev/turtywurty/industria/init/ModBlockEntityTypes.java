@@ -221,6 +221,14 @@ public class ModBlockEntityTypes {
         "steam_generator",
         SteamGeneratorBlockEntity::new, builder -> builder.validBlock(ModBlocks.STEAM_GENERATOR));
 
+    public static final RegistrationHandle<BlockEntityType<?>, BlockEntityType<MultiblockProjectorBlockEntity>> MULTIBLOCK_PROJECTOR = register(
+        "multiblock_projector",
+        MultiblockProjectorBlockEntity::new, builder -> builder.validBlock(ModBlocks.MULTIBLOCK_PROJECTOR));
+
+    public static final RegistrationHandle<BlockEntityType<?>, BlockEntityType<ProjectedPlaceholderBlockEntity>> PROJECTED_PLACEHOLDER = register(
+        "projected_placeholder",
+        ProjectedPlaceholderBlockEntity::new, builder -> builder.validBlock(ModBlocks.PROJECTED_PLACEHOLDER));
+
     public static <T extends BlockEntity> RegistrationHandle<BlockEntityType<?>, BlockEntityType<T>> register(
         String name,
         BiFunction<BlockPos, BlockState, T> factory,

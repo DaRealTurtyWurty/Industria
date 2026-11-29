@@ -405,6 +405,8 @@ public final class IndustriaEnglishLanguage {
         translationBuilder.add(ModFluids.FORMIC_ACID.bucket().get(), "Bucket of Formic Acid");
         translationBuilder.add(ModFluids.DILUTED_FORMIC_ACID.block().get(), "Diluted Formic Acid");
         translationBuilder.add(ModFluids.DILUTED_FORMIC_ACID.bucket().get(), "Bucket of Diluted Formic Acid");
+        translationBuilder.add(ModBlocks.MULTIBLOCK_PROJECTOR.get(), "Multiblock Projector");
+        addText(translationBuilder, MultiblockProjectorBlockEntity.TITLE, "Multiblock Projector");
 
         // Smeltery
         translationBuilder.add(ModBlocks.UNFIRED_FIREBRICK.get(), "Unfired Firebrick");

@@ -1,8 +1,10 @@
 package dev.turtywurty.industria.client;
 
+import dev.turtywurty.industria.blockentity.MultiblockProjectorBlockEntity;
 import dev.turtywurty.industria.blockentity.SolarPanelBlockEntity;
 import dev.turtywurty.industria.blockentity.SteamGeneratorBlockEntity;
 import dev.turtywurty.industria.blockentity.WindTurbineBlockEntity;
+import dev.turtywurty.industria.screen.MultiblockProjectorScreen;
 import dev.turtywurty.industria.screen.SolarPanelScreen;
 import dev.turtywurty.industria.screen.SteamGeneratorScreen;
 import dev.turtywurty.industria.screen.WindTurbineScreen;
@@ -29,6 +31,12 @@ public final class IndustriaClientScreens {
     public static void openSteamGenerator(Level level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof SteamGeneratorBlockEntity blockEntity) {
             Minecraft.getInstance().gui.setScreen(new SteamGeneratorScreen(blockEntity));
+        }
+    }
+
+    public static void openMultiblockProjector(Level level, BlockPos pos) {
+        if(level.getBlockEntity(pos) instanceof MultiblockProjectorBlockEntity blockEntity) {
+            Minecraft.getInstance().gui.setScreen(new MultiblockProjectorScreen(blockEntity));
         }
     }
 }

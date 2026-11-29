@@ -23,6 +23,10 @@ public final class ClientScreenHooks {
         open("openSteamGenerator", level, pos);
     }
 
+    public static void openMultiblockProjector(Level level, BlockPos pos) {
+        open("openMultiblockProjector", level, pos);
+    }
+
     private static void open(String methodName, Level level, BlockPos pos) {
         try {
             Class<?> opener = Class.forName("dev.turtywurty.industria.client.IndustriaClientScreens");

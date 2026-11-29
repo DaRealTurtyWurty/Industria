@@ -4,6 +4,7 @@ import dev.turtywurty.industria.Industria;
 import dev.turtywurty.industria.blockentity.AgitatorBlockEntity;
 import dev.turtywurty.industria.blockentity.DrillBlockEntity;
 import dev.turtywurty.industria.blockentity.MotorBlockEntity;
+import dev.turtywurty.industria.blockentity.MultiblockProjectorBlockEntity;
 import dev.turtywurty.industria.conveyor.block.impl.entity.ConveyorFilterAccess;
 import dev.turtywurty.industria.menu.*;
 import dev.turtywurty.industria.network.*;
@@ -187,6 +188,22 @@ public class ModPayloadTypes {
                 }
             });
         });
+
+        registerServerbound(MultiblockProjectorChangeProjectingStatePayload.TYPE, MultiblockProjectorChangeProjectingStatePayload.CODEC,
+                (payload, context) -> context.sender().ifPresent(player -> {
+                    if (player.level().getBlockEntity(payload.projectorPos()) instanceof MultiblockProjectorBlockEntity handler
+                            && payload.projectorPos().distToCenterSqr(player.position()) < 64) {
+                        handler.setProjecting(payload.projecting());
+                    }
+                }));
+
+        registerServerbound(MultiblockProjectorChangeOffsetPayload.TYPE, MultiblockProjectorChangeOffsetPayload.CODEC,
+                (payload, context) -> context.sender().ifPresent(player -> {
+                    if (player.level().getBlockEntity(payload.projectorPos()) instanceof MultiblockProjectorBlockEntity handler
+                            && payload.projectorPos().distToCenterSqr(player.position()) < 64) {
+                        handler.setOffset(payload.offsetX(), payload.offsetY(), payload.offsetZ());
+                    }
+                }));
     }
 
     private static void registerS2C() {
