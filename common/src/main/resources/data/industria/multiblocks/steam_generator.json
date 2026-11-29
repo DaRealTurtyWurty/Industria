@@ -1,0 +1,22 @@
+{
+  "trigger_item": "industria:wrench",
+  "controller_block": "industria:steam_generator",
+  "allowed_rotations": ["none", "cw_90", "cw_180", "cw_270"],
+  "allow_mirror": false,
+  "controller": [1, 0, 1],
+  "pattern": {
+    "type": "multiblocklib:grid",
+    "layers": [
+      [
+        ["minecraft:polished_deepslate", "industria:steel_block", "minecraft:polished_deepslate"],
+        ["minecraft:cut_copper", "industria:steam_generator", "minecraft:cut_copper"],
+        ["minecraft:polished_deepslate", "industria:steel_block", "minecraft:polished_deepslate"]
+      ],
+      [
+        ["minecraft:air", "minecraft:air", "minecraft:air"],
+        ["minecraft:air", "minecraft:lightning_rod[facing=up]", "minecraft:air"],
+        ["minecraft:air", "minecraft:air", "minecraft:air"]
+      ]
+    ]
+  }
+}

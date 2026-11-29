@@ -216,6 +216,10 @@ public class ModBlockEntityTypes {
     public static final RegistrationHandle<BlockEntityType<?>, BlockEntityType<SteamBoilerBlockEntity>> STEAM_BOILER = register(
         "steam_boiler",
         SteamBoilerBlockEntity::new, builder -> builder.validBlock(ModBlocks.STEAM_BOILER));
+    
+    public static final RegistrationHandle<BlockEntityType<?>, BlockEntityType<SteamGeneratorBlockEntity>> STEAM_GENERATOR = register(
+        "steam_generator",
+        SteamGeneratorBlockEntity::new, builder -> builder.validBlock(ModBlocks.STEAM_GENERATOR));
 
     public static <T extends BlockEntity> RegistrationHandle<BlockEntityType<?>, BlockEntityType<T>> register(
         String name,

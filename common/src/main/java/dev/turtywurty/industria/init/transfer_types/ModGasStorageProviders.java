@@ -38,6 +38,8 @@ public final class ModGasStorageProviders {
         }, ModBlocks.GAS_PIPE);
         transfers.registerBlockEntityProvider(GasStorage.KEY, ModBlockEntityTypes.STEAM_BOILER,
             SteamBoilerBlockEntity::getGasProvider);
+        transfers.registerBlockEntityProvider(GasStorage.KEY, ModBlockEntityTypes.STEAM_GENERATOR,
+            SteamGeneratorBlockEntity::getGasProvider);
     }
 
     private static IndustriaMultiblockControllerBlockEntity resolveMultiblockController(

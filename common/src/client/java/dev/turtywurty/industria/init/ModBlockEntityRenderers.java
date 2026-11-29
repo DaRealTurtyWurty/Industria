@@ -11,6 +11,8 @@ public class ModBlockEntityRenderers {
             CokeOvenBlockEntityRenderer::new);
         ClientRegistrations.registerBlockEntityRenderer(ModBlockEntityTypes.STEAM_BOILER,
             SteamBoilerBlockEntityRenderer::new);
+        ClientRegistrations.registerBlockEntityRenderer(ModBlockEntityTypes.STEAM_GENERATOR,
+            SteamGeneratorBlockEntityRenderer::new);
         ClientRegistrations.registerBlockEntityRenderer(ModBlockEntityTypes.ALLOY_FURNACE,
             AlloyFurnaceBlockEntityRenderer::new);
         ClientRegistrations.registerBlockEntityRenderer(ModBlockEntityTypes.SOLAR_PANEL,

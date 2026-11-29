@@ -113,6 +113,7 @@ public final class IndustriaTestWorldGenerator {
         connectCokeOven(cokeOven);
         BlastFurnaceTestWorld.place(context.at(16, 0, -10));
         SteamBoilerTestWorld.place(context.at(21, 0, -10));
+        SteamGeneratorTestWorld.place(context.at(26, 0, -10));
         WaterWheelTestWorld.place(context.at(7, 3, 7));
         WindMillTestWorld.place(context.at(17, 4, 7));
     }

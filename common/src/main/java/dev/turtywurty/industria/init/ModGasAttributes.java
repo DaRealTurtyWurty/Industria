@@ -16,5 +16,7 @@ public class ModGasAttributes {
         GasVariantAttributes.register(ModGases.METHANE.get(), gasVariant -> methaneText);
         Component carbonMonoxideText = Component.translatable("gas." + Industria.MOD_ID + ".carbon_monoxide");
         GasVariantAttributes.register(ModGases.CARBON_MONOXIDE.get(), gasVariant -> carbonMonoxideText);
+        Component steamText = Component.translatable("gas." + Industria.MOD_ID + ".steam");
+        GasVariantAttributes.register(ModGases.STEAM.get(), gasVariant -> steamText);
     }
 }

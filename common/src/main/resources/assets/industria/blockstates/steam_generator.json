@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "industria:block/steam_generator"
+    },
+    "facing=east": {
+      "model": "industria:block/steam_generator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "industria:block/steam_generator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industria:block/steam_generator",
+      "y": 270
+    }
+  }
+}

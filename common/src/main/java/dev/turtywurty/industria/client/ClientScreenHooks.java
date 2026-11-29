@@ -19,6 +19,10 @@ public final class ClientScreenHooks {
         open("openWindTurbine", level, pos);
     }
 
+    public static void openSteamGenerator(Level level, BlockPos pos) {
+        open("openSteamGenerator", level, pos);
+    }
+
     private static void open(String methodName, Level level, BlockPos pos) {
         try {
             Class<?> opener = Class.forName("dev.turtywurty.industria.client.IndustriaClientScreens");

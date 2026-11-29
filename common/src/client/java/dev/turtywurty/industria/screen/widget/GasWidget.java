@@ -66,8 +66,8 @@ public class GasWidget implements Renderable, LayoutElement {
         float percentage = (float) gasAmount / gasCapacity;
         int fillX = this.x, fillY = this.y, fillWidth = this.width, fillHeight = this.height;
         if (this.orientation == Orientation.VERTICAL) {
-            fillY = this.y + (int) ((1 - percentage) * this.height);
             fillHeight = (int) (this.height * percentage);
+            fillY = this.y + this.height - fillHeight;
         } else { // HORIZONTAL
             fillWidth = (int) (this.width * percentage);
         }

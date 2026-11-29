@@ -457,6 +457,10 @@ public class ModBlocks {
     public static final RegistrationHandle<Block, SteamBoilerBlock> STEAM_BOILER = registerWithItemCopy(
         "steam_boiler",
         SteamBoilerBlock::new, Blocks.IRON_BLOCK, BlockBehaviour.Properties::noOcclusion);
+    
+    public static final RegistrationHandle<Block, SteamGeneratorBlock> STEAM_GENERATOR = registerWithItemCopy(
+        "steam_generator",
+        SteamGeneratorBlock::new, Blocks.IRON_BLOCK, BlockBehaviour.Properties::noOcclusion);
 
     public static <T extends Block> RegistrationHandle<Block, T> register(
         String name,

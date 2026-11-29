@@ -71,5 +71,7 @@ public final class ModEnergyStorageProviders {
         }, ModBlocks.CABLE);
         transfers.registerBlockEntityProvider(StorageKeys.ENERGY, ModBlockEntityTypes.KINETIC_DYNAMO,
             KineticDynamoBlockEntity::getEnergyProvider);
+        transfers.registerBlockEntityProvider(StorageKeys.ENERGY, ModBlockEntityTypes.STEAM_GENERATOR,
+            SteamGeneratorBlockEntity::getEnergyProvider);
     }
 }

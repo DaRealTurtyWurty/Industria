@@ -63,5 +63,7 @@ public final class ModFluidStorageProviders {
             CokeOvenBlockEntity::getFluidProvider);
         transfers.registerBlockEntityProvider(StorageKeys.FLUID, ModBlockEntityTypes.STEAM_BOILER,
             SteamBoilerBlockEntity::getFluidProvider);
+        transfers.registerBlockEntityProvider(StorageKeys.FLUID, ModBlockEntityTypes.STEAM_GENERATOR,
+            SteamGeneratorBlockEntity::getFluidProvider);
     }
 }

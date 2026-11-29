@@ -10,5 +10,6 @@ public class ModGasRenderHandlers {
         GasRenderHandlerRegistry.register(ModGases.CARBON_DIOXIDE.get(), new SimpleGasRenderHandler(0x80CCCCCC));
         GasRenderHandlerRegistry.register(ModGases.METHANE.get(), new SimpleGasRenderHandler(0x80FFCC00));
         GasRenderHandlerRegistry.register(ModGases.CARBON_MONOXIDE.get(), new SimpleGasRenderHandler(0x80FF0000));
+        GasRenderHandlerRegistry.register(ModGases.STEAM.get(), new SimpleGasRenderHandler(0xFFD7E4EA));
     }
 }
