@@ -457,18 +457,18 @@ public class ModBlocks {
     public static final RegistrationHandle<Block, SteamBoilerBlock> STEAM_BOILER = registerWithItemCopy(
         "steam_boiler",
         SteamBoilerBlock::new, Blocks.IRON_BLOCK, BlockBehaviour.Properties::noOcclusion);
-    
+
     public static final RegistrationHandle<Block, SteamGeneratorBlock> STEAM_GENERATOR = registerWithItemCopy(
         "steam_generator",
         SteamGeneratorBlock::new, Blocks.IRON_BLOCK, BlockBehaviour.Properties::noOcclusion);
 
     public static final RegistrationHandle<Block, MultiblockProjectorBlock> MULTIBLOCK_PROJECTOR = registerWithItemCopy(
-            "multiblock_projector",
-            MultiblockProjectorBlock::new, Blocks.IRON_BLOCK, BlockBehaviour.Properties::noOcclusion);
+        "multiblock_projector",
+        MultiblockProjectorBlock::new, Blocks.IRON_BLOCK, BlockBehaviour.Properties::noOcclusion);
 
     public static final RegistrationHandle<Block, ProjectedPlaceholderBlock> PROJECTED_PLACEHOLDER = registerWithItemCopy(
-            "projected_placeholder",
-            ProjectedPlaceholderBlock::new, Blocks.STRUCTURE_VOID, BlockBehaviour.Properties::dynamicShape);
+        "projected_placeholder",
+        ProjectedPlaceholderBlock::new, Blocks.STRUCTURE_VOID, BlockBehaviour.Properties::dynamicShape);
 
     public static <T extends Block> RegistrationHandle<Block, T> register(
         String name,

@@ -9,6 +9,7 @@ import dev.turtywurty.industria.init.worldgen.ModConfiguredFeatures;
 import dev.turtywurty.industria.init.worldgen.ModFeatures;
 import dev.turtywurty.industria.init.worldgen.ModPlacedFeatures;
 import dev.turtywurty.industria.init.worldgen.ModTrunkPlacerTypes;
+import dev.turtywurty.industria.util.ConstructionBlueprint;
 import dev.turtywurty.turtymultiloader.registration.RegistryService;
 import dev.turtywurty.turtymultiloader.worldgen.WorldGeneration;
 import net.minecraft.core.registries.Registries;
@@ -46,6 +47,8 @@ public class Industria {
         ModCreativeModeTabs.init();
         WorldGeneration.registerBootstrap(Registries.FEATURE, ModConfiguredFeatures::bootstrap);
         WorldGeneration.registerBootstrap(Registries.PLACED_FEATURE, ModPlacedFeatures::bootstrap);
+        WorldGeneration.registerReloadableDatapackRegistry(ConstructionBlueprint.REGISTRY_KEY,
+            ConstructionBlueprint.CODEC);
         ModBiomeModifications.init();
         ModFeatures.init();
         ModFluids.init();

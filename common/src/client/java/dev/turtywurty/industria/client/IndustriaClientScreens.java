@@ -35,7 +35,7 @@ public final class IndustriaClientScreens {
     }
 
     public static void openMultiblockProjector(Level level, BlockPos pos) {
-        if(level.getBlockEntity(pos) instanceof MultiblockProjectorBlockEntity blockEntity) {
+        if (level.getBlockEntity(pos) instanceof MultiblockProjectorBlockEntity blockEntity) {
             Minecraft.getInstance().gui.setScreen(new MultiblockProjectorScreen(blockEntity));
         }
     }

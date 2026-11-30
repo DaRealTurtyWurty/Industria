@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class SteamGeneratorBlock extends IndustriaBlock {
-    public SteamGeneratorBlock(BlockBehaviour.Properties properties) {
+    public SteamGeneratorBlock(Properties properties) {
         super(properties, new BlockProperties()
             .hasHorizontalFacing()
             .hasBlockEntityRenderer()
@@ -22,7 +22,11 @@ public class SteamGeneratorBlock extends IndustriaBlock {
 
     @Override
     protected InteractionResult useWithoutItem(
-        BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit
+        BlockState state,
+        Level level,
+        BlockPos pos,
+        Player player,
+        BlockHitResult hit
     ) {
         if (level.isClientSide()) {
             ClientScreenHooks.openSteamGenerator(level, pos);

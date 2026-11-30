@@ -3,9 +3,9 @@ package dev.turtywurty.industria.renderer.block;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.turtywurty.industria.blockentity.MultiblockProjectorBlockEntity;
-import dev.turtywurty.industria.blockentity.ProjectedPlaceholderBlockEntity;
 import dev.turtywurty.industria.state.IndustriaBlockEntityRenderState;
 import dev.turtywurty.industria.util.IndustriaIngredient;
+import dev.turtywurty.industria.util.OrientedBox;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -16,8 +16,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.gizmos.GizmoStyle;
-import net.minecraft.gizmos.Gizmos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
@@ -38,6 +36,7 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.HolderSet;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
 
 public class MultiblockProjectorBlockEntityRenderer extends
     IndustriaBlockEntityRenderer<MultiblockProjectorBlockEntity, MultiblockProjectorBlockEntityRenderer.MultiblockProjectorState> {
@@ -70,20 +69,24 @@ public class MultiblockProjectorBlockEntityRenderer extends
         if (!blockEntity.isProjecting() || level == null)
             return;
 
-        MultiblockProjectorBlockEntity.MultiblockPart targetedPart = null;
-        if (Minecraft.getInstance().hitResult instanceof BlockHitResult hit
-            && level.getBlockEntity(hit.getBlockPos()) instanceof ProjectedPlaceholderBlockEntity placeholder
-            && placeholder.getProjector() == blockEntity) {
-            targetedPart = blockEntity.getTargetedPart(hit);
-        }
+        MultiblockProjectorBlockEntity.MultiblockPart targetedPart = Minecraft
+            .getInstance().hitResult instanceof BlockHitResult hit
+                ? blockEntity.getTargetedPart(hit)
+                : null;
+        BlockPos origin = blockEntity.getProjectionOrigin();
+        state.offset = Vec3.atLowerCornerOf(origin.subtract(state.blockPos));
 
         var random = new Random(state.blockPos.asLong());
         var spriteRandom = RandomSource.create(0);
         var itemState = new ItemStackRenderState();
         long iconFrame = level.getGameTime() / 20;
         for (MultiblockProjectorBlockEntity.MultiblockPart part : blockEntity.getMultiblockParts()) {
-            AABB bounds = part.getBounds().move(blockEntity.getOffsetX(), blockEntity.getOffsetY(),
-                blockEntity.getOffsetZ());
+            List<OrientedBox> boxes = blockEntity.getProjectedBoxes(part);
+            if (boxes.isEmpty())
+                continue;
+
+            AABB bounds = blockEntity.getWorldBounds(part).move(-origin.getX(), -origin.getY(), -origin.getZ());
+
             int color = ARGB.color(255, random.nextInt(255), random.nextInt(255), random.nextInt(255));
             if (part.isFilled()) {
                 color = 0xFF00FF00;
@@ -95,7 +98,7 @@ public class MultiblockProjectorBlockEntityRenderer extends
             for (int i = 0; i < part.getIngredients().size(); i++) {
                 IndustriaIngredient ingredient = part.getIngredients().get(i);
                 int required = ingredient.stackData().count();
-                int deposited = part.getConsumedIngredients().get(i);
+                int deposited = part.getConsumedIngredients().get(i).getCount();
                 FormattedCharSequence count = Component.literal(deposited + "/" + required).getVisualOrderText();
                 int countColor = deposited >= required ? 0xFFA6F19B : CommonColors.WHITE;
 
@@ -115,8 +118,32 @@ public class MultiblockProjectorBlockEntityRenderer extends
                 progress.add(new IngredientProgress(icon, count, countColor));
             }
 
-            state.parts.add(new ProjectedPart(bounds, color, progress));
+            state.parts.add(new ProjectedPart(boxes, bounds, color, progress));
         }
+    }
+
+    @Override
+    protected void setupBlockEntityTransformations(PoseStack matrices, MultiblockProjectorState state) {
+        matrices.pushPose();
+        matrices.translate(state.offset.x, state.offset.y, state.offset.z);
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(MultiblockProjectorBlockEntity projector) {
+        var bounds = new AABB(projector.getBlockPos());
+        if (projector.isProjecting()) {
+            for (MultiblockProjectorBlockEntity.MultiblockPart part : projector.getMultiblockParts()) {
+                bounds = bounds.minmax(projector.getWorldBounds(part));
+            }
+        }
+
+        return bounds;
+    }
+
+    @Override
+    public boolean shouldRender(MultiblockProjectorBlockEntity projector, Vec3 cameraPos) {
+        double distance = getViewDistance();
+        return getRenderBoundingBox(projector).distanceToSqr(cameraPos) < distance * distance;
     }
 
     @Override
@@ -128,8 +155,38 @@ public class MultiblockProjectorBlockEntityRenderer extends
         int overlay
     ) {
         for (ProjectedPart part : state.parts) {
-            Gizmos.cuboid(part.bounds().move(state.blockPos), GizmoStyle.stroke(part.color()));
+            queue.submitCustomGeometry(matrices, RenderTypes.lines(), (pose, vertices) -> {
+                for (OrientedBox box : part.boxes()) {
+                    Vec3[] corners = new Vec3[8];
+                    for (int i = 0; i < corners.length; i++) {
+                        corners[i] = box.corner(i);
+                    }
+
+                    for (int i = 0; i < corners.length; i++) {
+                        for (int axis = 1; axis <= 4; axis <<= 1) {
+                            if ((i & axis) == 0) {
+                                Vec3 a = corners[i];
+                                Vec3 b = corners[i | axis];
+                                Vec3 normal = b.subtract(a).normalize();
+                                addLineVertex(vertices, pose, a, normal, part.color());
+                                addLineVertex(vertices, pose, b, normal, part.color());
+                            }
+                        }
+                    }
+                }
+            });
         }
+    }
+
+    private static void addLineVertex(
+        VertexConsumer vertices,
+        PoseStack.Pose pose,
+        Vec3 point,
+        Vec3 normal,
+        int color
+    ) {
+        vertices.addVertex(pose, (float) point.x, (float) point.y, (float) point.z)
+            .setColor(color).setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z).setLineWidth(2);
     }
 
     @Override
@@ -140,11 +197,15 @@ public class MultiblockProjectorBlockEntityRenderer extends
         CameraRenderState camera
     ) {
         super.submit(state, matrices, queue, camera);
+        matrices.pushPose();
+        matrices.translate(state.offset.x, state.offset.y, state.offset.z);
         for (ProjectedPart part : state.parts) {
             if (!part.progress().isEmpty()) {
                 submitBillboard(part, matrices, queue, camera);
             }
         }
+
+        matrices.popPose();
     }
 
     private void submitBillboard(
@@ -225,7 +286,7 @@ public class MultiblockProjectorBlockEntityRenderer extends
             .setNormal(pose, 0, 0, 1);
     }
 
-    private record ProjectedPart(AABB bounds, int color, List<IngredientProgress> progress) {
+    private record ProjectedPart(List<OrientedBox> boxes, AABB bounds, int color, List<IngredientProgress> progress) {
     }
 
     private record IngredientProgress(@Nullable TextureAtlasSprite icon, FormattedCharSequence count, int color) {
@@ -233,6 +294,7 @@ public class MultiblockProjectorBlockEntityRenderer extends
 
     public static class MultiblockProjectorState extends IndustriaBlockEntityRenderState {
         private final List<ProjectedPart> parts = new ArrayList<>();
+        private Vec3 offset = Vec3.ZERO;
 
         public MultiblockProjectorState() {
             super(0);

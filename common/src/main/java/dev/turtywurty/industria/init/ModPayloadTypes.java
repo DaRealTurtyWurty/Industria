@@ -189,21 +189,24 @@ public class ModPayloadTypes {
             });
         });
 
-        registerServerbound(MultiblockProjectorChangeProjectingStatePayload.TYPE, MultiblockProjectorChangeProjectingStatePayload.CODEC,
-                (payload, context) -> context.sender().ifPresent(player -> {
-                    if (player.level().getBlockEntity(payload.projectorPos()) instanceof MultiblockProjectorBlockEntity handler
-                            && payload.projectorPos().distToCenterSqr(player.position()) < 64) {
-                        handler.setProjecting(payload.projecting());
-                    }
-                }));
+        registerServerbound(MultiblockProjectorChangeProjectingStatePayload.TYPE,
+            MultiblockProjectorChangeProjectingStatePayload.CODEC,
+            (payload, context) -> context.sender().ifPresent(player -> {
+                if (player.level()
+                    .getBlockEntity(payload.projectorPos()) instanceof MultiblockProjectorBlockEntity handler
+                    && payload.projectorPos().distToCenterSqr(player.position()) < 64) {
+                    handler.setProjecting(payload.projecting());
+                }
+            }));
 
         registerServerbound(MultiblockProjectorChangeOffsetPayload.TYPE, MultiblockProjectorChangeOffsetPayload.CODEC,
-                (payload, context) -> context.sender().ifPresent(player -> {
-                    if (player.level().getBlockEntity(payload.projectorPos()) instanceof MultiblockProjectorBlockEntity handler
-                            && payload.projectorPos().distToCenterSqr(player.position()) < 64) {
-                        handler.setOffset(payload.offsetX(), payload.offsetY(), payload.offsetZ());
-                    }
-                }));
+            (payload, context) -> context.sender().ifPresent(player -> {
+                if (player.level()
+                    .getBlockEntity(payload.projectorPos()) instanceof MultiblockProjectorBlockEntity handler
+                    && payload.projectorPos().distToCenterSqr(player.position()) < 64) {
+                    handler.setOffset(payload.offsetX(), payload.offsetY(), payload.offsetZ());
+                }
+            }));
     }
 
     private static void registerS2C() {

@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import net.minecraft.server.MinecraftServer;
 
 public class ProjectedPlaceholderBlockEntity extends IndustriaBlockEntity {
     private static final Map<ServerLevel, Map<ChunkPos, Set<BlockPos>>> WAITING_FOR_OWNER_CHUNK = new WeakHashMap<>();
@@ -30,8 +31,8 @@ public class ProjectedPlaceholderBlockEntity extends IndustriaBlockEntity {
 
     public @Nullable MultiblockProjectorBlockEntity getProjector() {
         if (this.level != null && this.projectorPos != null && this.level.hasChunkAt(this.projectorPos)
-                && this.level.getBlockEntity(this.projectorPos) instanceof MultiblockProjectorBlockEntity projector
-                && projector.isProjecting())
+            && this.level.getBlockEntity(this.projectorPos) instanceof MultiblockProjectorBlockEntity projector
+            && projector.isProjecting())
             return projector;
 
         return null;
@@ -52,7 +53,7 @@ public class ProjectedPlaceholderBlockEntity extends IndustriaBlockEntity {
     }
 
     public static void onChunkLoad(ServerLevel level, LevelChunk chunk) {
-        var server = level.getServer();
+        MinecraftServer server = level.getServer();
         server.schedule(server.wrapRunnable(() -> checkLoadedChunk(level, chunk)));
     }
 
@@ -66,9 +67,11 @@ public class ProjectedPlaceholderBlockEntity extends IndustriaBlockEntity {
         if (waitingPositions != null) {
             for (BlockPos pos : waitingPositions) {
                 ChunkPos placeholderChunkPos = ChunkPos.containing(pos);
-                LevelChunk placeholderChunk = level.getChunkSource().getChunkNow(placeholderChunkPos.x(), placeholderChunkPos.z());
-                if (placeholderChunk != null && placeholderChunk.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity placeholder
-                        && placeholder.projectorPos != null && chunkPos.contains(placeholder.projectorPos)) {
+                LevelChunk placeholderChunk = level.getChunkSource().getChunkNow(placeholderChunkPos.x(),
+                    placeholderChunkPos.z());
+                if (placeholderChunk != null
+                    && placeholderChunk.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity placeholder
+                    && placeholder.projectorPos != null && chunkPos.contains(placeholder.projectorPos)) {
                     placeholder.restoreIfOwnerMissing(level, chunk);
                 }
             }
@@ -76,8 +79,8 @@ public class ProjectedPlaceholderBlockEntity extends IndustriaBlockEntity {
 
         for (BlockPos pos : chunk.getBlockEntitiesPos()) {
             if (!chunk.getBlockState(pos).is(ModBlocks.PROJECTED_PLACEHOLDER.get())
-                    || !(chunk.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity placeholder)
-                    || placeholder.projectorPos == null)
+                || !(chunk.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity placeholder)
+                || placeholder.projectorPos == null)
                 continue;
 
             ChunkPos ownerPos = ChunkPos.containing(placeholder.projectorPos);

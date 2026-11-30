@@ -23,7 +23,8 @@ public final class SteamGeneratorTestWorld {
         BlockPos controllerPos = context.origin().offset(controller);
         ServerLevel level = context.overworld();
 
-        if (!(level.getBlockEntity(controllerPos) instanceof SteamGeneratorBlockEntity existing && existing.isFormed())) {
+        if (!(level.getBlockEntity(controllerPos) instanceof SteamGeneratorBlockEntity existing
+            && existing.isFormed())) {
             context.constructMultiblockPattern(0, 0, 0, definition);
             level.setBlockAndUpdate(controllerPos, level.getBlockState(controllerPos)
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
@@ -40,14 +41,18 @@ public final class SteamGeneratorTestWorld {
         context.runPipe(steamPipe, steamPipe, ModBlocks.GAS_PIPE);
         ModBlocks.GAS_PIPE.get().getNetworkManager(level).refreshConnectedBlocks(level, steamPipe);
 
-        if (!level.getBlockState(context.pos(4, 0, 1)).is(ModBlocks.FLUID_TANK.get()))
+        if (!level.getBlockState(context.pos(4, 0, 1)).is(ModBlocks.FLUID_TANK.get())) {
             context.setBlock(4, 0, 1, ModBlocks.FLUID_TANK);
+        }
+
         BlockPos waterPipe = context.pos(3, 0, 1);
         context.runPipe(waterPipe, waterPipe, ModBlocks.FLUID_PIPE);
         ModBlocks.FLUID_PIPE.get().getNetworkManager(level).refreshConnectedBlocks(level, waterPipe);
 
-        if (!level.getBlockState(context.pos(1, 3, 1)).is(ModBlocks.BASIC_BATTERY.get()))
+        if (!level.getBlockState(context.pos(1, 3, 1)).is(ModBlocks.BASIC_BATTERY.get())) {
             context.setBlock(1, 3, 1, ModBlocks.BASIC_BATTERY);
+        }
+
         BlockPos cable = context.pos(1, 2, 1);
         context.runPipe(cable, cable, ModBlocks.CABLE);
         ModBlocks.CABLE.get().getNetworkManager(level).refreshConnectedBlocks(level, cable);

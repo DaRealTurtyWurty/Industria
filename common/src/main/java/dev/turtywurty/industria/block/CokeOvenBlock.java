@@ -56,8 +56,8 @@ public class CokeOvenBlock extends IndustriaBlock {
             float xOffset = random.nextFloat() * 1.5f - 0.75f;
             float zOffset = random.nextFloat() * 0.5f - 0.25f;
             level.addParticle(ParticleTypes.FLAME,
-                    fire.x + xOffset, fire.y, fire.z + zOffset,
-                    random.triangle(0, 0.004), 0.03 + random.nextDouble() * 0.008, random.triangle(0, 0.004));
+                fire.x + xOffset, fire.y, fire.z + zOffset,
+                random.triangle(0, 0.004), 0.03 + random.nextDouble() * 0.008, random.triangle(0, 0.004));
         }
     }
 

@@ -40,66 +40,70 @@ import java.util.Objects;
 public class SteamGeneratorBlockEntity extends IndustriaMultiblockControllerBlockEntity implements EnergySpreader {
     public static final Component TITLE = Component.translatableWithFallback(
         "container." + Industria.MOD_ID + ".steam_generator", "Steam Generator");
-    
+
     private static final long MAX_PROCESSING_BATCH = FluidAmounts.INGOT;
     private static final BlockPos STEAM_INLET = new BlockPos(-1, 0, 0);
     private static final BlockPos WATER_OUTLET = new BlockPos(1, 0, 0);
     private static final BlockPos ENERGY_OUTLET = new BlockPos(0, 1, 0);
-    
+
     private final WrappedGasStorage<SyncingGasStorage> wrappedGasStorage = new WrappedGasStorage<>();
     private final WrappedFluidStorage<SyncingFluidStorage> wrappedFluidStorage = new WrappedFluidStorage<>();
     private final WrappedEnergyStorage wrappedEnergyStorage = new WrappedEnergyStorage();
-    
+
     public SteamGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.STEAM_GENERATOR.get(), ModBlockEntityTypes.STEAM_GENERATOR.get(), pos, state);
-        this.wrappedGasStorage.addStorage(new InputGasStorage(this, FluidAmounts.BUCKET * 10, variant -> variant.value() == ModGases.STEAM.get()));
+        this.wrappedGasStorage.addStorage(
+            new InputGasStorage(this, FluidAmounts.BUCKET * 10, variant -> variant.value() == ModGases.STEAM.get()));
         this.wrappedFluidStorage.addStorage(new OutputFluidStorage(this, FluidAmounts.BUCKET * 10));
         this.wrappedEnergyStorage.addStorage(new SyncingEnergyStorage(this, 10_000, 0, 1_000));
     }
-    
+
     @Override
     public void onTick() {
-        if(this.level == null || this.level.isClientSide())
+        if (this.level == null || this.level.isClientSide())
             return;
-        
+
         SyncingGasStorage gasStorage = this.wrappedGasStorage.getStorage(null);
-        if(gasStorage.getResource().isBlank() || gasStorage.amount() <= 0)
+        if (gasStorage.getResource().isBlank() || gasStorage.amount() <= 0)
             return;
-        
+
         SyncingFluidStorage fluidStorage = this.wrappedFluidStorage.getStorage(null);
-        if(fluidStorage.amount() >= fluidStorage.getCapacity() || 
-            (!fluidStorage.getResource().isBlank() 
+        if (fluidStorage.amount() >= fluidStorage.getCapacity() ||
+            (!fluidStorage.getResource().isBlank()
                 && !Objects.equals(fluidStorage.getResource().value(), Fluids.WATER)))
             return;
-        
+
         SimpleEnergyStorage energyStorage = (SimpleEnergyStorage) this.wrappedEnergyStorage.getStorage(null);
-        if(energyStorage.amount() >= energyStorage.getCapacity())
+        if (energyStorage.amount() >= energyStorage.getCapacity())
             return;
-        
+
         long toInsert = MAX_PROCESSING_BATCH;
-        try(TransferTransaction transaction = TransferTransaction.openRoot()) {
-            toInsert = Math.min(toInsert, gasStorage.extractInternal(GasVariant.of(ModGases.STEAM.holder()), toInsert, transaction));
-            toInsert = Math.min(toInsert, fluidStorage.insertInternal(ResourceTypes.FLUID.of(Fluids.WATER.builtInRegistryHolder()), toInsert, transaction));
+        try (TransferTransaction transaction = TransferTransaction.openRoot()) {
+            toInsert = Math.min(toInsert,
+                gasStorage.extractInternal(GasVariant.of(ModGases.STEAM.holder()), toInsert, transaction));
+            toInsert = Math.min(toInsert, fluidStorage
+                .insertInternal(ResourceTypes.FLUID.of(Fluids.WATER.builtInRegistryHolder()), toInsert, transaction));
             toInsert = Math.min(toInsert, energyStorage.insertInternal(toInsert, transaction));
         }
-        
-        if(toInsert <= 0)
+
+        if (toInsert <= 0)
             return;
-        
-        try(TransferTransaction transaction = TransferTransaction.openRoot()) {
+
+        try (TransferTransaction transaction = TransferTransaction.openRoot()) {
             gasStorage.extractInternal(GasVariant.of(ModGases.STEAM.holder()), toInsert, transaction);
-            fluidStorage.insertInternal(ResourceTypes.FLUID.of(Fluids.WATER.builtInRegistryHolder()), toInsert, transaction);
+            fluidStorage.insertInternal(ResourceTypes.FLUID.of(Fluids.WATER.builtInRegistryHolder()), toInsert,
+                transaction);
             energyStorage.insertInternal(toInsert, transaction);
             transaction.commit();
         }
     }
-    
+
     @Override
     public void endTick() {
         spread(this.level, this.worldPosition, (SimpleEnergyStorage) this.wrappedEnergyStorage.getStorage(null));
         super.endTick();
     }
-    
+
     @Override
     protected void saveAdditional(ValueOutput valueOutput) {
         super.saveAdditional(valueOutput);
@@ -107,7 +111,7 @@ public class SteamGeneratorBlockEntity extends IndustriaMultiblockControllerBloc
         ViewUtils.putChild(valueOutput, "FluidStorage", this.wrappedFluidStorage);
         ViewUtils.putChild(valueOutput, "EnergyStorage", this.wrappedEnergyStorage);
     }
-    
+
     @Override
     protected void loadAdditional(ValueInput valueInput) {
         super.loadAdditional(valueInput);
@@ -115,7 +119,7 @@ public class SteamGeneratorBlockEntity extends IndustriaMultiblockControllerBloc
         ViewUtils.readChild(valueInput, "FluidStorage", this.wrappedFluidStorage);
         ViewUtils.readChild(valueInput, "EnergyStorage", this.wrappedEnergyStorage);
     }
-    
+
     @Override
     public List<SyncableStorage> getSyncableStorages() {
         SyncingGasStorage inputGasStorage = this.wrappedGasStorage.getStorage(null);
@@ -123,19 +127,19 @@ public class SteamGeneratorBlockEntity extends IndustriaMultiblockControllerBloc
         SyncingEnergyStorage energyStorage = (SyncingEnergyStorage) this.wrappedEnergyStorage.getStorage(null);
         return List.of(inputGasStorage, outputFluidStorage, energyStorage);
     }
-    
+
     public ResourceStorage<ResourceVariant<UnitResource>> getEnergyProvider(Direction direction) {
         return this.wrappedEnergyStorage.getStorage(direction);
     }
-    
+
     public ResourceStorage<ResourceVariant<Gas>> getGasProvider(Direction direction) {
         return this.wrappedGasStorage.getStorage(direction);
     }
-    
+
     public ResourceStorage<ResourceVariant<Fluid>> getFluidProvider(Direction direction) {
         return this.wrappedFluidStorage.getStorage(direction);
     }
-    
+
     @Override
     protected void definePorts(PortRegistrar portRegistrar) {
         super.definePorts(portRegistrar);

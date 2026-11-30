@@ -23,7 +23,8 @@ public final class CokeOvenSmokeProvider extends CampfireSmokeParticle.CosyProvi
         double vz,
         RandomSource random
     ) {
-        var smoke = (CampfireSmokeParticle) super.createParticle(type, level, x, y, z, vx, vy, vz, random);
+        CampfireSmokeParticle smoke = (CampfireSmokeParticle) super.createParticle(type, level, x, y, z, vx, vy, vz,
+            random);
         smoke.setColor(0.025F, 0.025F, 0.025F);
         smoke.setLifetime(random.nextIntBetweenInclusive(120, 160));
         return smoke;

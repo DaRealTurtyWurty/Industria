@@ -9,6 +9,7 @@
     "ClientLevelMixin",
     "GuiMixin",
     "HumanoidModelMixin",
+    "LocalPlayerMixin",
     "ModelPartAccessor"
   ],
   "injectors": {

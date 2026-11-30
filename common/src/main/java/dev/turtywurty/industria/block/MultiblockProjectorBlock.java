@@ -13,14 +13,19 @@ import net.minecraft.world.phys.BlockHitResult;
 public class MultiblockProjectorBlock extends IndustriaBlock {
     public MultiblockProjectorBlock(Properties properties) {
         super(properties, new BlockProperties()
-                .hasBlockEntityRenderer()
-                .hasHorizontalFacing()
-                .blockEntityProperties(new BlockProperties.BlockBlockEntityProperties<>(ModBlockEntityTypes.MULTIBLOCK_PROJECTOR)));
+            .hasBlockEntityRenderer()
+            .hasHorizontalFacing()
+            .blockEntityProperties(
+                new BlockProperties.BlockBlockEntityProperties<>(ModBlockEntityTypes.MULTIBLOCK_PROJECTOR)));
     }
 
     @Override
     protected InteractionResult useWithoutItem(
-            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit
+        BlockState state,
+        Level level,
+        BlockPos pos,
+        Player player,
+        BlockHitResult hit
     ) {
         if (level.isClientSide()) {
             ClientScreenHooks.openMultiblockProjector(level, pos);

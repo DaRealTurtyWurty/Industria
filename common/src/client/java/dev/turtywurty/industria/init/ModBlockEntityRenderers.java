@@ -68,6 +68,6 @@ public class ModBlockEntityRenderers {
         ClientRegistrations.registerBlockEntityRenderer(ModBlockEntityTypes.WIND_MILL,
             WindMillBlockEntityRenderer::new);
         ClientRegistrations.registerBlockEntityRenderer(ModBlockEntityTypes.MULTIBLOCK_PROJECTOR,
-                MultiblockProjectorBlockEntityRenderer::new);
+            MultiblockProjectorBlockEntityRenderer::new);
     }
 }

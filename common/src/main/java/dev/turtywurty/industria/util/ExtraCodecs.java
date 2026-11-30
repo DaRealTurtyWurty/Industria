@@ -11,6 +11,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
+import org.joml.Quaterniond;
+import org.joml.Quaterniondc;
 import org.joml.Vector3d;
 
 import java.util.List;
@@ -20,8 +22,7 @@ import java.util.UUID;
 
 public class ExtraCodecs {
     public static final Codec<Set<BlockPos>> BLOCK_POS_SET_CODEC = setOf(BlockPos.CODEC);
-    public static final Codec<AABB> AABB_CODEC = Codec.DOUBLE
-        .listOf()
+    public static final Codec<AABB> AABB_CODEC = listOf(Codec.DOUBLE)
         .xmap(
             list -> new AABB(
                 list.get(0),
@@ -37,6 +38,20 @@ public class ExtraCodecs {
                 box.maxX,
                 box.maxY,
                 box.maxZ));
+
+    public static final Codec<Quaterniondc> QUATERNIONDC_CODEC = listOf(Codec.DOUBLE)
+        .comapFlatMap(components -> {
+            if (components.size() != 4)
+                return DataResult
+                    .error(() -> "Expected 4 quaternion components [x, y, z, w], got " + components.size());
+
+            var rotation = new Quaterniond(components.get(0), components.get(1), components.get(2), components.get(3));
+            double lengthSquared = rotation.lengthSquared();
+            if (!Double.isFinite(lengthSquared) || lengthSquared == 0)
+                return DataResult.error(() -> "Expected a finite, nonzero rotation");
+
+            return DataResult.success(rotation);
+        }, rotation -> List.of(rotation.x(), rotation.y(), rotation.z(), rotation.w()));
 
     public static final Codec<BlockPos> BLOCK_POS_STRING_CODEC = Codec.STRING.comapFlatMap(
         str -> {

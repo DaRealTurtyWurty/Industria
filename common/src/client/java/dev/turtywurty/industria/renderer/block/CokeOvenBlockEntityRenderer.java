@@ -27,7 +27,13 @@ public class CokeOvenBlockEntityRenderer
     }
 
     @Override
-    public void extractRenderState(CokeOvenBlockEntity blockEntity, IndustriaBlockEntityRenderState state, float tickProgress, Vec3 cameraPos, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay) {
+    public void extractRenderState(
+        CokeOvenBlockEntity blockEntity,
+        IndustriaBlockEntityRenderState state,
+        float tickProgress,
+        Vec3 cameraPos,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+    ) {
         super.extractRenderState(blockEntity, state, tickProgress, cameraPos, crumblingOverlay);
         state.updateItemRenderState(0, this, blockEntity, blockEntity.getFuelInventory().getItem(0));
         state.updateItemRenderState(1, this, blockEntity, blockEntity.getInputInventory().getItem(0));
@@ -73,6 +79,7 @@ public class CokeOvenBlockEntityRenderer
             state.renderItemRenderState(0, poses, queue);
             poses.popPose();
         }
+
         poses.popPose();
     }
 }

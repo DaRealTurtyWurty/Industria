@@ -63,59 +63,101 @@ public class MixerModel extends Model<MixerRenderState> {
         PartDefinition main = root.addOrReplaceChild("main", CubeListBuilder.create(),
             PartPose.offset(0.0F, 24.0F, 0.0F));
 
-        PartDefinition structure = main.addOrReplaceChild("structure",
-            CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-14.0F, -8.0F, -14.0F, 28.0F, 8.0F, 28.0F, new CubeDeformation(0.0F))
-                .texOffs(0, 36).addBox(-14.0F, -46.0F, -14.0F, 28.0F, 2.0F, 28.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 66).addBox(-14.0F, -44.0F, -14.0F, 2.0F, 36.0F, 2.0F, new CubeDeformation(0.0F))
-                .texOffs(84, 52).addBox(-4.0F, -12.0F, -4.0F, 8.0F, 4.0F, 8.0F, new CubeDeformation(0.0F))
-                .texOffs(40, 78).addBox(-2.0F, -41.0F, -2.0F, 4.0F, 29.0F, 4.0F, new CubeDeformation(0.0F)),
+        PartDefinition structure = main.addOrReplaceChild("structure", CubeListBuilder.create(),
             PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        structure.addOrReplaceChild("Center_r1", CubeListBuilder.create().texOffs(84, 40).addBox(-4.0F, -2.0F, -4.0F,
-            8.0F, 4.0F, 8.0F, new CubeDeformation(0.0F)),
-            PartPose.offsetAndRotation(0.0F, -43.0F, 0.0F, 0.0F, 0.0F, -3.1416F));
+        structure.addOrReplaceChild("Base", CubeListBuilder.create().texOffs(0, 0).addBox(-27.0F, -8.0F, -1.0F, 28.0F,
+            8.0F, 28.0F, new CubeDeformation(0.0F)), PartPose.offset(13.0F, 0.0F, -13.0F));
 
-        structure
-            .addOrReplaceChild(
-                "EnergyPort_r1", CubeListBuilder.create().texOffs(72, 66).addBox(-2.0F, -16.25F, -2.0F, 4.0F, 2.0F,
-                    4.0F, new CubeDeformation(0.0F)),
-                PartPose.offsetAndRotation(0.0F, -31.75F, 0.0F, 0.0F, 3.1416F, 0.0F));
+        structure.addOrReplaceChild("Top", CubeListBuilder.create().texOffs(0, 36).addBox(-27.0F, -3.0F, -1.0F, 28.0F,
+            2.0F, 28.0F, new CubeDeformation(0.0F)), PartPose.offset(13.0F, -43.0F, -13.0F));
 
-        structure
+        PartDefinition Supports = structure.addOrReplaceChild("Supports", CubeListBuilder.create(),
+            PartPose.offset(-13.0F, -8.0F, -13.0F));
+
+        PartDefinition Support = Supports.addOrReplaceChild("Support", CubeListBuilder.create(),
+            PartPose.offset(0.0F, 0.0F, 26.0F));
+
+        Support.addOrReplaceChild("Support_r1", CubeListBuilder.create().texOffs(32, 66).addBox(-1.0F, -36.0F, -1.0F,
+            2.0F, 36.0F, 2.0F, new CubeDeformation(0.0F)),
+            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 1.5708F, 0.0F));
+
+        PartDefinition Support2 = Supports.addOrReplaceChild("Support2", CubeListBuilder.create(),
+            PartPose.offset(26.0F, 0.0F, 26.0F));
+
+        Support2.addOrReplaceChild("Support_r2", CubeListBuilder.create().texOffs(32, 66).addBox(-1.0F, -36.0F, -1.0F,
+            2.0F, 36.0F, 2.0F, new CubeDeformation(0.0F)),
+            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 3.1416F, 0.0F));
+
+        PartDefinition Support3 = Supports.addOrReplaceChild("Support3", CubeListBuilder.create(),
+            PartPose.offset(26.0F, 0.0F, 0.0F));
+
+        Support3.addOrReplaceChild("Support_r3", CubeListBuilder.create().texOffs(32, 66).addBox(-1.0F, -36.0F, -1.0F,
+            2.0F, 36.0F, 2.0F, new CubeDeformation(0.0F)),
+            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -1.5708F, 0.0F));
+
+        Supports.addOrReplaceChild("Support4", CubeListBuilder.create().texOffs(32, 66).addBox(-1.0F, -36.0F, -1.0F,
+            2.0F, 36.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+
+        PartDefinition FluidPort = structure.addOrReplaceChild("FluidPort", CubeListBuilder.create(),
+            PartPose.offset(9.0F, -47.0F, 0.0F));
+
+        FluidPort
             .addOrReplaceChild("FluidPort_r1",
                 CubeListBuilder.create().texOffs(40, 66).addBox(-1.0F, -3.0F, -3.0F, 2.0F, 6.0F, 6.0F,
                     new CubeDeformation(0.0F)),
-                PartPose.offsetAndRotation(9.0F, -47.0F, 0.0F, 1.5708F, 3.1416F, 1.5708F));
+                PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 1.5708F, 3.1416F, 1.5708F));
 
-        structure.addOrReplaceChild("Support_r1", CubeListBuilder.create().texOffs(32, 66).addBox(-1.0F, -36.0F, -1.0F,
-            2.0F, 36.0F, 2.0F, new CubeDeformation(0.0F)),
-            PartPose.offsetAndRotation(13.0F, -8.0F, -13.0F, 0.0F, -1.5708F, 0.0F));
+        PartDefinition EnergyPort = structure.addOrReplaceChild("EnergyPort", CubeListBuilder.create(),
+            PartPose.offset(0.0F, -31.75F, 0.0F));
 
-        structure.addOrReplaceChild("Support_r2", CubeListBuilder.create().texOffs(32, 66).addBox(-1.0F, -36.0F, -1.0F,
-            2.0F, 36.0F, 2.0F, new CubeDeformation(0.0F)),
-            PartPose.offsetAndRotation(13.0F, -8.0F, 13.0F, 0.0F, 3.1416F, 0.0F));
+        EnergyPort
+            .addOrReplaceChild(
+                "EnergyPort_r1", CubeListBuilder.create().texOffs(72, 66).addBox(-2.0F, -16.25F, -2.0F, 4.0F, 2.0F,
+                    4.0F, new CubeDeformation(0.0F)),
+                PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 3.1416F, 0.0F));
 
-        structure.addOrReplaceChild("Support_r3", CubeListBuilder.create().texOffs(32, 66).addBox(-1.0F, -36.0F, -1.0F,
-            2.0F, 36.0F, 2.0F, new CubeDeformation(0.0F)),
-            PartPose.offsetAndRotation(-13.0F, -8.0F, 13.0F, 0.0F, 1.5708F, 0.0F));
+        PartDefinition Center3 = structure.addOrReplaceChild("Center3", CubeListBuilder.create(),
+            PartPose.offset(0.0F, -43.0F, 0.0F));
 
-        PartDefinition glass = main.addOrReplaceChild("glass",
-            CubeListBuilder.create().texOffs(78, 68)
-                .addBox(-13.5F, -44.0F, -12.0F, 1.0F, 36.0F, 24.0F, new CubeDeformation(0.0F))
-                .texOffs(78, 68).addBox(12.5F, -44.0F, -12.0F, 1.0F, 36.0F, 24.0F, new CubeDeformation(0.0F)),
+        Center3.addOrReplaceChild("Center_r1", CubeListBuilder.create().texOffs(84, 40).addBox(-4.0F, -2.0F, -4.0F,
+            8.0F, 4.0F, 8.0F, new CubeDeformation(0.0F)),
+            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -3.1416F));
+
+        structure.addOrReplaceChild("Center", CubeListBuilder.create().texOffs(84, 52).addBox(-7.0F, -4.0F, -1.0F, 8.0F,
+            4.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(3.0F, -8.0F, -3.0F));
+
+        structure.addOrReplaceChild("Center2", CubeListBuilder.create().texOffs(40, 78).addBox(-3.0F, -29.0F, -1.0F,
+            4.0F, 29.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(1.0F, -12.0F, -1.0F));
+
+        PartDefinition glass = main.addOrReplaceChild("glass", CubeListBuilder.create(),
             PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        glass.addOrReplaceChild("Pane_r1", CubeListBuilder.create().texOffs(78, 68).addBox(0.5F, -36.0F, -1.0F, 1.0F,
-            36.0F, 24.0F, new CubeDeformation(0.0F)),
-            PartPose.offsetAndRotation(11.0F, -8.0F, 12.0F, 0.0F, -1.5708F, 0.0F));
+        glass.addOrReplaceChild("Pane", CubeListBuilder.create().texOffs(78, 68).addBox(-0.5F, -36.0F, -1.0F, 1.0F,
+            36.0F, 24.0F, new CubeDeformation(0.0F)), PartPose.offset(-13.0F, -8.0F, -11.0F));
 
-        glass.addOrReplaceChild("Pane_r2", CubeListBuilder.create().texOffs(78, 68).addBox(-0.5F, -36.0F, -1.0F, 1.0F,
-            36.0F, 24.0F, new CubeDeformation(0.0F)),
-            PartPose.offsetAndRotation(11.0F, -8.0F, -13.0F, 0.0F, -1.5708F, 0.0F));
+        PartDefinition Pane2 = glass.addOrReplaceChild("Pane2", CubeListBuilder.create(),
+            PartPose.offset(11.0F, -8.0F, -13.0F));
 
-        PartDefinition lights = main.addOrReplaceChild("lights", CubeListBuilder.create().texOffs(56, 78).addBox(-12.5F,
-            -7.5F, -14.5F, 8.0F, 4.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(-1.0F, 0.0F, 0.0F));
+        Pane2.addOrReplaceChild("Pane_r1", CubeListBuilder.create().texOffs(78, 68).addBox(-0.5F, -36.0F, -1.0F, 1.0F,
+            36.0F, 24.0F, new CubeDeformation(0.0F)),
+            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -1.5708F, 0.0F));
+
+        PartDefinition Pane3 = glass.addOrReplaceChild("Pane3", CubeListBuilder.create(),
+            PartPose.offset(11.0F, -8.0F, 12.0F));
+
+        Pane3.addOrReplaceChild("Pane_r2", CubeListBuilder.create().texOffs(78, 68).addBox(0.5F, -36.0F, -1.0F, 1.0F,
+            36.0F, 24.0F, new CubeDeformation(0.0F)),
+            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -1.5708F, 0.0F));
+
+        glass.addOrReplaceChild("Pane4", CubeListBuilder.create().texOffs(78, 68).addBox(0.5F, -36.0F, -1.0F, 1.0F,
+            36.0F, 24.0F, new CubeDeformation(0.0F)), PartPose.offset(12.0F, -8.0F, -11.0F));
+
+        PartDefinition lights = main.addOrReplaceChild("lights", CubeListBuilder.create(),
+            PartPose.offset(-1.0F, 0.0F, 0.0F));
+
+        lights.addOrReplaceChild("LEDBackboard", CubeListBuilder.create().texOffs(56, 78).addBox(-6.5F, -3.5F, -0.5F,
+            8.0F, 4.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(-6.0F, -4.0F, -14.0F));
 
         lights.addOrReplaceChild("redLightOff", CubeListBuilder.create().texOffs(56, 99).addBox(-2.0F, -3.0F, -1.0F,
             3.0F, 3.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(-10.0F, -4.0F, -14.0F));
@@ -307,25 +349,19 @@ public class MixerModel extends Model<MixerRenderState> {
             .texOffs(76, 72).addBox(-14.0F, -12.0F, -4.0F, 2.0F, 4.0F, 8.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        itemExitPortNoPipe.addOrReplaceChild("itemPortR1", CubeListBuilder.create().texOffs(56, 66).addBox(-1.0F, -3.0F,
-            -3.0F, 2.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)),
+        itemExitPortNoPipe.addOrReplaceChild("itemPort_r1", CubeListBuilder.create().texOffs(56, 66).addBox(-1.0F,
+            -3.0F, -3.0F, 2.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(-15.0F, -8.0F, 0.0F, 0.0F, 3.1416F, 0.0F));
 
-        PartDefinition itemExitPipe = main.addOrReplaceChild("itemExitPipe", CubeListBuilder.create()
-            .texOffs(76, 72).addBox(-14.0F, -12.0F, -4.0F, 2.0F, 4.0F, 8.0F, new CubeDeformation(0.0F))
-            .texOffs(0, 118).addBox(-24.0F, -10.0F, -2.0F, 8.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)),
-            PartPose.offset(0.0F, 0.0F, 0.0F));
-
-        itemExitPipe.addOrReplaceChild("itemPortR1", CubeListBuilder.create().texOffs(56, 66).addBox(-1.0F, -3.0F,
-            -3.0F, 2.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)),
-            PartPose.offsetAndRotation(-15.0F, -8.0F, 0.0F, 0.0F, 3.1416F, 0.0F));
+        main.addOrReplaceChild("itemExitPipe", CubeListBuilder.create().texOffs(0, 118).addBox(-24.0F, -10.0F, -2.0F,
+            8.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
         PartDefinition itemInputPipe = main.addOrReplaceChild("itemInputPipe", CubeListBuilder.create().texOffs(108, 39)
             .addBox(-18.0F, -48.0F, -2.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, 0.0F, 0.0F));
 
         itemInputPipe
-            .addOrReplaceChild("itemInputPortR1",
+            .addOrReplaceChild("itemInputPort_r1",
                 CubeListBuilder.create().texOffs(111, 61).addBox(-1.0F, -3.0F, -3.0F, 2.0F, 6.0F, 6.0F,
                     new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(-9.0F, -47.0F, 0.0F, 0.0F, 3.1416F, 1.5708F));
@@ -335,7 +371,7 @@ public class MixerModel extends Model<MixerRenderState> {
 
         itemInputPortNoPipe
             .addOrReplaceChild(
-                "itemPortPipesR1", CubeListBuilder.create().texOffs(56, 66).addBox(-1.0F, -3.0F, -3.0F, 2.0F, 6.0F,
+                "itemPortPipes_r1", CubeListBuilder.create().texOffs(56, 66).addBox(-1.0F, -3.0F, -3.0F, 2.0F, 6.0F,
                     6.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 3.1416F, 1.5708F));
 

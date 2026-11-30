@@ -39,18 +39,18 @@ public class MultiblockProjectorScreen extends Screen {
         int top = (this.height - HEIGHT) / 2;
 
         this.toggleButton = addRenderableWidget(new ToggleButton.Builder(left + 10, top + 10)
-                .toggledByDefault(this.toggleButton == null ? this.submittedProjecting : this.toggleButton.isToggled())
-                .onPress((_, _) -> updateApplyButton())
-                .build());
+            .toggledByDefault(this.toggleButton == null ? this.submittedProjecting : this.toggleButton.isToggled())
+            .onPress((_, _) -> updateApplyButton())
+            .build());
 
         this.offsetXField = createOffsetField(left + 10, top + 40, this.offsetXField, this.submittedOffset.getX());
         this.offsetYField = createOffsetField(left + 70, top + 40, this.offsetYField, this.submittedOffset.getY());
         this.offsetZField = createOffsetField(left + 130, top + 40, this.offsetZField, this.submittedOffset.getZ());
 
         this.applyButton = addRenderableWidget(Button.builder(Component.translatableWithFallback("gui.apply", "Apply"),
-                        _ -> applyChanges())
-                .bounds(left + (WIDTH - 80) / 2, top + 70, 80, 20)
-                .build());
+            _ -> applyChanges())
+            .bounds(left + (WIDTH - 80) / 2, top + 70, 80, 20)
+            .build());
         updateApplyButton();
     }
 
@@ -76,7 +76,7 @@ public class MultiblockProjectorScreen extends Screen {
     private void updateApplyButton() {
         Vec3i offset = readOffset();
         this.applyButton.active = offset != null && (!offset.equals(this.submittedOffset)
-                || this.toggleButton.isToggled() != this.submittedProjecting);
+            || this.toggleButton.isToggled() != this.submittedProjecting);
     }
 
     private void applyChanges() {
@@ -88,7 +88,7 @@ public class MultiblockProjectorScreen extends Screen {
         boolean projecting = this.toggleButton.isToggled();
         if (!offset.equals(this.submittedOffset)) {
             NetworkService.get().sendToServer(new MultiblockProjectorChangeOffsetPayload(
-                    pos, offset.getX(), offset.getY(), offset.getZ()));
+                pos, offset.getX(), offset.getY(), offset.getZ()));
             this.submittedOffset = offset;
         }
 
