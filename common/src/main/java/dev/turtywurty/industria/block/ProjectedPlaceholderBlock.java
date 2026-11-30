@@ -12,12 +12,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.List;
 
 public class ProjectedPlaceholderBlock extends IndustriaBlock {
     public ProjectedPlaceholderBlock(Properties settings) {
@@ -28,35 +28,39 @@ public class ProjectedPlaceholderBlock extends IndustriaBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        if (world.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity blockEntity) {
-            List<MultiblockProjectorBlockEntity.MultiblockPart> parts = blockEntity.getMultiblockParts();
-            if (!parts.isEmpty())
-                return parts.stream()
-                        .map(MultiblockProjectorBlockEntity.MultiblockPart::getBounds)
-                        .map(Shapes::create)
-                        .reduce(Shapes::or)
-                        .orElse(super.getShape(state, world, pos, context));
-        }
+        if (!(world.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity blockEntity))
+            return Shapes.empty();
 
-        return super.getShape(state, world, pos, context);
+        MultiblockProjectorBlockEntity projector = blockEntity.getProjector();
+        if (projector == null)
+            return Shapes.empty();
+
+        var cell = new AABB(pos);
+        return projector.getMultiblockParts(pos).stream()
+                .filter(part -> !part.isFilled())
+                .map(part -> projector.getWorldBounds(part).intersect(cell).move(-pos.getX(), -pos.getY(), -pos.getZ()))
+                .map(Shapes::create)
+                .reduce(Shapes.empty(), Shapes::or);
     }
 
     @Override
     protected InteractionResult useItemOn(ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (level.isClientSide())
+        if (!(level.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity blockEntity))
             return InteractionResult.PASS;
 
-        if (level.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity blockEntity) {
-            List<MultiblockProjectorBlockEntity.MultiblockPart> parts = blockEntity.getMultiblockParts().stream()
-                    .filter(part -> !part.isFilled())
-                    .toList();
-            if (!parts.isEmpty())
-                return InteractionResult.PASS;
+        MultiblockProjectorBlockEntity projector = blockEntity.getProjector();
+        if (projector == null)
+            return InteractionResult.PASS;
 
-            if (level.getBlockEntity(blockEntity.getProjectorPos()) instanceof MultiblockProjectorBlockEntity projector)
-                return projector.handleInteraction(parts, player, hand, hitResult);
+        if (!level.isClientSide()) {
+            HitResult serverHit = player.pick(player.blockInteractionRange(), 1.0F, false);
+            if (!(serverHit instanceof BlockHitResult blockHit) || blockHit.getType() != HitResult.Type.BLOCK
+                    || !blockHit.getBlockPos().equals(pos))
+                return InteractionResult.FAIL;
+
+            hitResult = blockHit;
         }
 
-        return InteractionResult.PASS;
+        return projector.handleInteraction(player, hand, hitResult);
     }
 }

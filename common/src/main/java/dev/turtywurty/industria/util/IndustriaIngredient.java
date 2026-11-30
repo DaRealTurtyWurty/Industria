@@ -55,6 +55,10 @@ public record IndustriaIngredient(HolderSet<Item> entries, StackData stackData) 
         return test(stack, countLessThanOrEquals(stack.getCount()));
     }
 
+    public boolean testForRecipeIgnoreCount(ItemStack stack) {
+        return test(stack, countGreaterThanOrEquals(1));
+    }
+
     public boolean testForRecipeIgnoreComponents(ItemStack stack) {
         return this.entries.stream().anyMatch(item -> stack.getItem() == item.value() &&
             this.stackData.count() >= stack.getCount());

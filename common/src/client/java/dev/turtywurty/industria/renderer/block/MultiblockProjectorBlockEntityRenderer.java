@@ -2,6 +2,7 @@ package dev.turtywurty.industria.renderer.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.turtywurty.industria.blockentity.MultiblockProjectorBlockEntity;
+import dev.turtywurty.industria.blockentity.ProjectedPlaceholderBlockEntity;
 import dev.turtywurty.industria.state.IndustriaBlockEntityRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -10,9 +11,8 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.util.ARGB;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -42,6 +42,13 @@ public class MultiblockProjectorBlockEntityRenderer extends IndustriaBlockEntity
         state.offsetZ = blockEntity.getOffsetZ();
         state.multiblockParts.clear();
         state.multiblockParts.addAll(blockEntity.getMultiblockParts());
+        state.targetedPart = null;
+        if (state.projecting && Minecraft.getInstance().hitResult instanceof BlockHitResult hit
+                && blockEntity.getLevel() != null
+                && blockEntity.getLevel().getBlockEntity(hit.getBlockPos()) instanceof ProjectedPlaceholderBlockEntity placeholder
+                && placeholder.getProjector() == blockEntity) {
+            state.targetedPart = blockEntity.getTargetedPart(hit);
+        }
     }
 
     @Override
@@ -57,20 +64,6 @@ public class MultiblockProjectorBlockEntityRenderer extends IndustriaBlockEntity
             int offsetY = state.offsetY;
             int offsetZ = state.offsetZ;
 
-            Player player = Minecraft.getInstance().player;
-            if (player == null)
-                return;
-
-            float tickProgress = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-            Vec3 start = player.getEyePosition(tickProgress);
-            Vec3 end = start.add(player.getViewVector(tickProgress).scale(player.blockInteractionRange()));
-            MultiblockProjectorBlockEntity.TargetedPart targetedPart = MultiblockProjectorBlockEntity.findTargetedPart(
-                    state.multiblockParts,
-                    state.offsetX, state.offsetY, state.offsetZ,
-                    state.blockPos,
-                    start, end
-            );
-
             var random = new Random(state.multiblockParts.hashCode());
             for (MultiblockProjectorBlockEntity.MultiblockPart part : state.multiblockParts) {
                 AABB bounds = part.getBounds().move(state.blockPos).move(offsetX, offsetY, offsetZ);
@@ -81,13 +74,7 @@ public class MultiblockProjectorBlockEntityRenderer extends IndustriaBlockEntity
 
                 int color = ARGB.color(255, random.nextInt(255), random.nextInt(255), random.nextInt(255));
 
-                HitResult vanillaHit = Minecraft.getInstance().hitResult;
-                boolean targeted = targetedPart.part() == part &&
-                        (vanillaHit == null
-                                || vanillaHit.getType() == HitResult.Type.MISS
-                                || start.distanceToSqr(targetedPart.hit()) < start.distanceToSqr(vanillaHit.getLocation()));
-
-                if (targeted) {
+                if (state.targetedPart == part) {
                     color = ARGB.scaleRGB(color, 1.5f);
                 }
 
@@ -100,6 +87,7 @@ public class MultiblockProjectorBlockEntityRenderer extends IndustriaBlockEntity
         private boolean projecting;
         private int offsetX, offsetY, offsetZ;
         private final List<MultiblockProjectorBlockEntity.MultiblockPart> multiblockParts = new ArrayList<>();
+        private MultiblockProjectorBlockEntity.@Nullable MultiblockPart targetedPart;
 
         public MultiblockProjectorState() {
             super(0);

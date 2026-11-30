@@ -468,7 +468,7 @@ public class ModBlocks {
 
     public static final RegistrationHandle<Block, ProjectedPlaceholderBlock> PROJECTED_PLACEHOLDER = registerWithItemCopy(
             "projected_placeholder",
-            ProjectedPlaceholderBlock::new, Blocks.AIR, properties -> properties.noOcclusion().dynamicShape());
+            ProjectedPlaceholderBlock::new, Blocks.STRUCTURE_VOID, BlockBehaviour.Properties::dynamicShape);
 
     public static <T extends Block> RegistrationHandle<Block, T> register(
         String name,

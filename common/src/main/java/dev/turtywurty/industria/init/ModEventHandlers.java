@@ -1,6 +1,7 @@
 package dev.turtywurty.industria.init;
 
 import dev.turtywurty.industria.Industria;
+import dev.turtywurty.industria.blockentity.ProjectedPlaceholderBlockEntity;
 import dev.turtywurty.industria.command.ResetConveyorNetworksCommand;
 import dev.turtywurty.industria.command.ResetPipeNetworksCommand;
 import dev.turtywurty.industria.consumeeffect.DestroyStomachConsumeEffect;
@@ -99,10 +100,12 @@ public class ModEventHandlers {
 
         Events.onChunkLoad((level, chunk) -> {
             MechanicalNetworkManager.getOrCreate(level).onChunkLoaded(chunk);
+            ProjectedPlaceholderBlockEntity.onChunkLoad(level, chunk);
         });
 
         Events.onChunkUnload((level, chunk) -> {
             MechanicalNetworkManager.getOrCreate(level).onChunkUnloaded(chunk.getPos());
+            ProjectedPlaceholderBlockEntity.onChunkUnload(level, chunk);
         });
     }
 }

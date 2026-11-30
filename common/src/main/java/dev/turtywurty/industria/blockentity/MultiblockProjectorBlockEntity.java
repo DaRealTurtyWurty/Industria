@@ -6,6 +6,7 @@ import dev.turtywurty.industria.Industria;
 import dev.turtywurty.industria.init.ModBlockEntityTypes;
 import dev.turtywurty.industria.init.ModBlocks;
 import dev.turtywurty.industria.util.ExtraCodecs;
+import dev.turtywurty.industria.util.IndustriaIngredient;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -13,13 +14,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -54,8 +58,12 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
 
     private static List<MultiblockPart> createDefaultParts() {
         return List.of(
-                new MultiblockPart("default", new AABB(0.25, 0.35, 0.2, 0.9, 0.5, 0.45)),
-                new MultiblockPart("default2", new AABB(0.25, 0.35, 0.55, 0.9, 0.5, 0.8))
+                new MultiblockPart("default",
+                        new AABB(0.25, 0.35, 0.2, 0.9, 0.5, 0.45),
+                        new IndustriaIngredient(2, Items.IRON_INGOT)),
+                new MultiblockPart("default2",
+                        new AABB(0.25, 0.35, 0.55, 0.9, 0.5, 0.8),
+                        new IndustriaIngredient(1, Items.REDSTONE))
         );
     }
 
@@ -75,7 +83,7 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
         super.loadAdditional(input);
         this.projecting = input.getBooleanOr("Projecting", false);
 
-        Vec3i defaultOffset = getDefaultOffset(this.getBlockState());
+        Vec3i defaultOffset = getDefaultOffset(getBlockState());
         this.offsetX = input.getIntOr("OffsetX", defaultOffset.getX());
         this.offsetY = input.getIntOr("OffsetY", defaultOffset.getY());
         this.offsetZ = input.getIntOr("OffsetZ", defaultOffset.getZ());
@@ -93,11 +101,12 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
     }
 
     public void setProjecting(boolean projecting) {
-        boolean previous = this.projecting;
+        if (this.projecting == projecting)
+            return;
+
         this.projecting = projecting;
-        if (previous != projecting) {
-            forceUpdate();
-        }
+        updatePlaceholders(this.projecting ? getProjectedPositions(this.offsetX, this.offsetY, this.offsetZ) : Set.of());
+        forceUpdate();
     }
 
     public int getOffsetX() {
@@ -105,60 +114,105 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
     }
 
     public void setOffset(int offsetX, int offsetY, int offsetZ) {
-        if (!validateOffset(offsetX, offsetY, offsetZ))
+        if ((this.offsetX == offsetX && this.offsetY == offsetY && this.offsetZ == offsetZ)
+                || !validateOffset(offsetX, offsetY, offsetZ))
             return;
 
-        int previousX = this.offsetX;
-        int previousY = this.offsetY;
-        int previousZ = this.offsetZ;
         this.offsetX = offsetX;
         this.offsetY = offsetY;
         this.offsetZ = offsetZ;
-        if (previousX != offsetX || previousY != offsetY || previousZ != offsetZ) {
-            Map<BlockPos, BlockState> positions = new HashMap<>();
-            for (MultiblockPart part : this.multiblockParts) {
-                AABB bounds = part.getBounds().move(this.worldPosition).move(offsetX, offsetY, offsetZ);
-                for (BlockPos pos : BlockPos.betweenClosed(bounds)) {
-                    positions.put(pos, this.level.getBlockState(pos));
-                }
-            }
-
-            for (BlockPos pos : new HashSet<>(this.currentPositions)) {
-                BlockState state = this.level.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity placeholder
-                        ? placeholder.getOriginalState()
-                        : ModBlocks.PROJECTED_PLACEHOLDER.get().defaultBlockState();
-
-                if (!positions.containsKey(pos)) {
-                    this.level.setBlockAndUpdate(pos, state);
-                    this.currentPositions.remove(pos);
-                } else if (!currentPositions.contains(pos)) {
-                    this.level.setBlockAndUpdate(pos, ModBlocks.PROJECTED_PLACEHOLDER.get().defaultBlockState());
-                    if (this.level.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity placeholder) {
-                        placeholder.setProjectorPos(this.worldPosition);
-                        placeholder.setOriginalState(positions.get(pos));
-                    }
-                    this.currentPositions.add(pos);
-                }
-            }
-
-            forceUpdate();
+        if (this.projecting) {
+            updatePlaceholders(getProjectedPositions(offsetX, offsetY, offsetZ));
         }
+
+        forceUpdate();
     }
 
     // TODO: Come back to this and also validate that its not beyond some maximum limit
     private boolean validateOffset(int offsetX, int offsetY, int offsetZ) {
-        if (this.level == null || this.level.isClientSide())
-            return false;
+        return this.level != null && !this.level.isClientSide()
+                && getProjectedPositions(offsetX, offsetY, offsetZ).stream().allMatch(pos -> canUsePosition(pos)
+                && (getOwnedPlaceholder(pos) != null || canPlacePlaceholder(pos)));
+    }
 
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState oldState) {
+        super.preRemoveSideEffects(pos, oldState);
+        updatePlaceholders(Set.of());
+    }
+
+    private Set<BlockPos> getProjectedPositions(int offsetX, int offsetY, int offsetZ) {
+        Set<BlockPos> positions = new HashSet<>();
         for (MultiblockPart part : this.multiblockParts) {
             AABB bounds = part.getBounds().move(this.worldPosition).move(offsetX, offsetY, offsetZ);
             for (BlockPos pos : BlockPos.betweenClosed(bounds)) {
-                if (!this.level.getBlockState(pos).canBeReplaced())
-                    return false;
+                if (bounds.intersects(new AABB(pos))) {
+                    positions.add(pos.immutable());
+                }
             }
         }
 
-        return true;
+        return positions;
+    }
+
+    private void updatePlaceholders(Set<BlockPos> positions) {
+        if (this.level == null || this.level.isClientSide())
+            return;
+
+        this.currentPositions.removeIf(pos -> {
+            if (positions.contains(pos) || !this.level.isLoaded(pos))
+                return false;
+
+            ProjectedPlaceholderBlockEntity placeholder = getOwnedPlaceholder(pos);
+            return placeholder == null || this.level.setBlockAndUpdate(pos, placeholder.getOriginalState());
+        });
+
+        for (BlockPos pos : positions) {
+            if (!canUsePosition(pos))
+                continue;
+
+            if (getOwnedPlaceholder(pos) != null) {
+                this.currentPositions.add(pos);
+                continue;
+            }
+
+            if (canPlacePlaceholder(pos)) {
+                BlockState original = this.level.getBlockState(pos);
+                if (this.level.setBlockAndUpdate(pos, ModBlocks.PROJECTED_PLACEHOLDER.get().defaultBlockState())
+                        && this.level.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity placeholder) {
+                    placeholder.initialize(this.worldPosition, original);
+                    this.currentPositions.add(pos);
+                    continue;
+                }
+            }
+
+            this.currentPositions.remove(pos);
+        }
+    }
+
+    private boolean canUsePosition(BlockPos pos) {
+        return this.level != null
+                && this.level.isInWorldBounds(pos)
+                && this.level.getWorldBorder().isWithinBounds(pos)
+                && this.level.isLoaded(pos);
+    }
+
+    private boolean canPlacePlaceholder(BlockPos pos) {
+        if (this.level == null)
+            return false;
+
+        BlockState state = this.level.getBlockState(pos);
+        return state.canBeReplaced() && !state.hasBlockEntity();
+    }
+
+    private ProjectedPlaceholderBlockEntity getOwnedPlaceholder(BlockPos pos) {
+        if (this.level != null
+                && this.level.getBlockState(pos).is(ModBlocks.PROJECTED_PLACEHOLDER.get())
+                && this.level.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity placeholder
+                && Objects.equals(this.worldPosition, placeholder.getProjectorPos()))
+            return placeholder;
+
+        return null;
     }
 
     public int getOffsetY() {
@@ -173,25 +227,12 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
         return this.multiblockParts;
     }
 
-    public void fillPart(String partName) {
-        if (this.level == null || this.level.isClientSide())
-            return;
-
-        for (MultiblockPart part : this.multiblockParts) {
-            if (part.getName().equals(partName)) {
-                part.filled = true;
-                forceUpdate();
-                break;
-            }
-        }
-    }
-
     public List<MultiblockPart> getMultiblockParts(BlockPos position) {
         var positionBounds = new AABB(position);
 
         List<MultiblockPart> parts = new ArrayList<>();
         for (MultiblockPart part : this.multiblockParts) {
-            AABB bounds = part.getBounds().move(this.worldPosition).move(this.offsetX, this.offsetY, this.offsetZ);
+            AABB bounds = getWorldBounds(part);
             if (bounds.intersects(positionBounds)) {
                 parts.add(part);
             }
@@ -200,41 +241,98 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
         return parts;
     }
 
-    public InteractionResult handleInteraction(List<MultiblockPart> parts, Player player, InteractionHand hand, BlockHitResult vanillaHit) {
-        if (this.level == null || this.level.isClientSide())
-            return InteractionResult.PASS;
+    public AABB getWorldBounds(MultiblockPart part) {
+        return part.getBounds().move(this.worldPosition).move(this.offsetX, this.offsetY, this.offsetZ);
+    }
 
-        Vec3 start = player.getEyePosition();
-        Vec3 end = vanillaHit.getLocation();
+    public @Nullable MultiblockPart getTargetedPart(BlockHitResult hit) {
+        if (hit.getType() != HitResult.Type.BLOCK)
+            return null;
 
-        TargetedPart targetedPart = findTargetedPart(parts, this.offsetX, this.offsetY, this.offsetZ, this.worldPosition, start, end);
-        if (targetedPart.part() != null) {
-            fillPart(targetedPart.part().getName());
-            return InteractionResult.SUCCESS;
+        for (MultiblockPart part : getMultiblockParts(hit.getBlockPos())) {
+            if (!part.isFilled() && getWorldBounds(part).inflate(1.0E-6).contains(hit.getLocation()))
+                return part;
         }
 
-        return InteractionResult.PASS;
+        return null;
+    }
+
+    public InteractionResult handleInteraction(Player player, InteractionHand hand, BlockHitResult hit) {
+        if (this.level == null)
+            return InteractionResult.PASS;
+
+        MultiblockPart part = getTargetedPart(hit);
+        if (part == null)
+            return InteractionResult.PASS;
+
+        ItemStack inHand = player.getItemInHand(hand);
+        boolean clientSide = this.level.isClientSide();
+        int deposited = 0;
+        boolean complete = true;
+        List<IndustriaIngredient> ingredients = part.getIngredients();
+        for (int i = 0; i < ingredients.size(); i++) {
+            IndustriaIngredient ingredient = ingredients.get(i);
+            int consumed = part.consumedIngredients.get(i);
+            int remaining = ingredient.stackData().count() - consumed;
+            if (remaining <= 0)
+                continue;
+
+            if (deposited == 0 && !inHand.isEmpty() && ingredient.testForRecipeIgnoreCount(inHand)) {
+                deposited = Math.min(inHand.getCount(), remaining);
+                if (!clientSide) {
+                    part.consumedIngredients.set(i, consumed + deposited);
+                }
+
+                remaining -= deposited;
+            }
+
+            complete &= remaining == 0;
+        }
+
+        if (deposited == 0 && !complete)
+            return InteractionResult.PASS;
+
+        if (!clientSide) {
+            if (deposited > 0 && !player.isCreative()) {
+                inHand.shrink(deposited);
+            }
+
+            part.filled = complete;
+            forceUpdate();
+        }
+
+        return InteractionResult.SUCCESS;
     }
 
     public static class MultiblockPart {
         public static final Codec<MultiblockPart> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("name").forGetter(MultiblockPart::getName),
                 ExtraCodecs.AABB_CODEC.fieldOf("bounds").forGetter(MultiblockPart::getBounds),
-                Codec.BOOL.fieldOf("filled").forGetter(MultiblockPart::isFilled)
+                Codec.BOOL.fieldOf("filled").forGetter(MultiblockPart::isFilled),
+                ExtraCodecs.listOf(IndustriaIngredient.CODEC).fieldOf("ingredients").forGetter(MultiblockPart::getIngredients),
+                ExtraCodecs.listOf(Codec.INT).fieldOf("consumedIngredients").forGetter(part -> part.consumedIngredients)
         ).apply(instance, MultiblockPart::new));
 
         private final String name;
+        private final List<IndustriaIngredient> ingredients;
+        private final List<Integer> consumedIngredients;
         private AABB bounds;
         private boolean filled;
 
-        public MultiblockPart(String name, AABB bounds) {
-            this(name, bounds, false);
+        public MultiblockPart(String name, AABB bounds, IndustriaIngredient... ingredients) {
+            this(name, bounds, false, List.of(ingredients), List.of());
         }
 
-        private MultiblockPart(String name, AABB bounds, boolean filled) {
+        private MultiblockPart(String name, AABB bounds, boolean filled, Collection<IndustriaIngredient> ingredients, List<Integer> consumedIngredients) {
             this.name = name;
             this.bounds = bounds;
             this.filled = filled;
+            this.ingredients = List.copyOf(ingredients);
+            this.consumedIngredients = new ArrayList<>(this.ingredients.size());
+            for (int i = 0; i < this.ingredients.size(); i++) {
+                int consumed = i < consumedIngredients.size() ? consumedIngredients.get(i) : 0;
+                this.consumedIngredients.add(consumed);
+            }
         }
 
         public String getName() {
@@ -249,8 +347,16 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
             return filled;
         }
 
+        public List<IndustriaIngredient> getIngredients() {
+            return ingredients;
+        }
+
+        public List<Integer> getConsumedIngredients() {
+            return consumedIngredients;
+        }
+
         public MultiblockPart copy() {
-            return new MultiblockPart(this.name, this.bounds, this.filled);
+            return new MultiblockPart(this.name, this.bounds, this.filled, this.ingredients, this.consumedIngredients);
         }
 
         @Override
@@ -261,36 +367,14 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
             MultiblockPart that = (MultiblockPart) obj;
             return filled == that.filled
                     && Objects.equals(name, that.name)
-                    && Objects.equals(bounds, that.bounds);
+                    && Objects.equals(bounds, that.bounds)
+                    && Objects.equals(ingredients, that.ingredients)
+                    && Objects.equals(consumedIngredients, that.consumedIngredients);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(name, bounds, filled);
+            return Objects.hash(name, bounds, filled, ingredients, consumedIngredients);
         }
-    }
-
-
-    public static TargetedPart findTargetedPart(List<MultiblockPart> parts, int offsetX, int offsetY, int offsetZ, BlockPos pos, Vec3 start, Vec3 end) {
-        MultiblockPart targetedPart = null;
-        double closestDistance = Double.MAX_VALUE;
-        Vec3 hit = null;
-        for (MultiblockPart part : parts) {
-            AABB bounds = part.getBounds().move(pos).move(offsetX, offsetY, offsetZ);
-            Optional<Vec3> hitOpt = bounds.clip(start, end);
-            if (hitOpt.isPresent()) {
-                double distance = start.distanceToSqr(hitOpt.get());
-                if (distance < closestDistance) {
-                    closestDistance = distance;
-                    targetedPart = part;
-                    hit = hitOpt.get();
-                }
-            }
-        }
-
-        return new TargetedPart(targetedPart, hit);
-    }
-
-    public record TargetedPart(MultiblockPart part, Vec3 hit) {
     }
 }
