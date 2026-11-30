@@ -48,6 +48,7 @@ public class ModRenderFluidHandlers {
         registerFluidModel("formic_acid", ModFluids.FORMIC_ACID.still(), ModFluids.FORMIC_ACID.flowing());
         registerFluidModel("diluted_formic_acid", ModFluids.DILUTED_FORMIC_ACID.still(),
             ModFluids.DILUTED_FORMIC_ACID.flowing());
+        registerFluidModel("crude_oil", ModFluids.COAL_TAR.still(), ModFluids.COAL_TAR.flowing());
     }
 
     private static void registerFluidModel(

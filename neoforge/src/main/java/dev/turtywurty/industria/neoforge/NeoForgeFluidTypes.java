@@ -24,14 +24,7 @@ public final class NeoForgeFluidTypes {
     }
 
     public static void register(IEventBus modBus) {
-        register(ModFluids.CRUDE_OIL);
-        register(ModFluids.DIRTY_SODIUM_ALUMINATE);
-        register(ModFluids.SODIUM_ALUMINATE);
-        ModFluids.getMoltenFluids().values().forEach(NeoForgeFluidTypes::register);
-        register(ModFluids.LATEX);
-        register(ModFluids.METHANOL);
-        register(ModFluids.FORMIC_ACID);
-        register(ModFluids.DILUTED_FORMIC_ACID);
+        ModFluids.getFluids().forEach(NeoForgeFluidTypes::register);
         TYPES.register(modBus);
     }
 

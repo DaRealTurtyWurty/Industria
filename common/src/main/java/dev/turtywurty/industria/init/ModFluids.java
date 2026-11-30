@@ -16,13 +16,16 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class ModFluids {
     private static final RegistryService REGISTRIES = RegistryService.get();
+    private static final List<FluidRegistryObject<?, ?>> FLUIDS = new ArrayList<>();
     private static final Map<String, FluidRegistryObject<?, ?>> MOLTEN_FLUIDS = new LinkedHashMap<>();
 
     public static final FluidRegistryObject<?, ?> CRUDE_OIL = registerFluid("crude_oil");
@@ -65,6 +68,10 @@ public class ModFluids {
 
     public static Map<String, FluidRegistryObject<?, ?>> getMoltenFluids() {
         return Collections.unmodifiableMap(MOLTEN_FLUIDS);
+    }
+
+    public static List<FluidRegistryObject<?, ?>> getFluids() {
+        return Collections.unmodifiableList(FLUIDS);
     }
 
     public static FluidRegistryObject<IndustriaFluid.Still, IndustriaFluid.Flowing> registerFluid(String name) {
@@ -120,7 +127,9 @@ public class ModFluids {
                     .setId(blockRef.get().key())));
         blockRef.set(block);
 
-        return new FluidRegistryObject<>(still, flowing, bucket, block);
+        var fluid = new FluidRegistryObject<>(still, flowing, bucket, block);
+        FLUIDS.add(fluid);
+        return fluid;
     }
 
     public static void init() {
