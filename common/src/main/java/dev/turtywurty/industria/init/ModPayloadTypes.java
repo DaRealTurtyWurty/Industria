@@ -189,27 +189,20 @@ public class ModPayloadTypes {
             });
         });
 
-        registerServerbound(MultiblockProjectorChangeProjectingStatePayload.TYPE,
-            MultiblockProjectorChangeProjectingStatePayload.CODEC,
+        registerServerbound(UpdateMultiblockProjectorPayload.TYPE, UpdateMultiblockProjectorPayload.CODEC,
             (payload, context) -> context.sender().ifPresent(player -> {
-                if (player.level()
-                    .getBlockEntity(payload.projectorPos()) instanceof MultiblockProjectorBlockEntity handler
-                    && payload.projectorPos().distToCenterSqr(player.position()) < 64) {
-                    handler.setProjecting(payload.projecting());
-                }
-            }));
-
-        registerServerbound(MultiblockProjectorChangeOffsetPayload.TYPE, MultiblockProjectorChangeOffsetPayload.CODEC,
-            (payload, context) -> context.sender().ifPresent(player -> {
-                if (player.level()
-                    .getBlockEntity(payload.projectorPos()) instanceof MultiblockProjectorBlockEntity handler
-                    && payload.projectorPos().distToCenterSqr(player.position()) < 64) {
-                    handler.setOffset(payload.offsetX(), payload.offsetY(), payload.offsetZ());
+                if (payload.pos().distToCenterSqr(player.position()) < 64 && player.level().isLoaded(payload.pos())
+                    && player.level().getBlockEntity(payload.pos()) instanceof MultiblockProjectorBlockEntity projector) {
+                    projector.applySettings(player,
+                        payload.blueprint().orElse(projector.getBlueprintId()),
+                        payload.offset().orElse(projector.getOffset()),
+                        payload.projecting().orElse(projector.isProjecting()));
                 }
             }));
     }
 
     private static void registerS2C() {
+        registerClientbound(OpenMultiblockProjectorPayload.TYPE, OpenMultiblockProjectorPayload.CODEC);
         registerClientbound(OpenSeismicScannerPayload.ID, OpenSeismicScannerPayload.CODEC);
         registerClientbound(SyncFluidPocketsPayload.ID, SyncFluidPocketsPayload.CODEC);
         registerClientbound(UpgradeStationUpdateRecipesPayload.ID, UpgradeStationUpdateRecipesPayload.CODEC);

@@ -407,6 +407,10 @@ public final class IndustriaEnglishLanguage {
         translationBuilder.add(ModFluids.DILUTED_FORMIC_ACID.bucket().get(), "Bucket of Diluted Formic Acid");
         translationBuilder.add(ModBlocks.MULTIBLOCK_PROJECTOR.get(), "Multiblock Projector");
         addText(translationBuilder, MultiblockProjectorBlockEntity.TITLE, "Multiblock Projector");
+        translationBuilder.add("gui.industria.projector.blocked_offset", "The projection does not fit at this offset.");
+        translationBuilder.add("gui.industria.projector.blueprint", "Blueprint");
+        translationBuilder.add("gui.industria.projector.missing_blueprint", "Blueprint %s is unavailable. Reopen the projector to refresh the list.");
+        translationBuilder.add("gui.industria.projector.no_blueprints", "No construction blueprints");
 
         // Smeltery
         translationBuilder.add(ModBlocks.UNFIRED_FIREBRICK.get(), "Unfired Firebrick");

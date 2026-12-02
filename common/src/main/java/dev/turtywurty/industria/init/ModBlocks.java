@@ -466,7 +466,7 @@ public class ModBlocks {
         "multiblock_projector",
         MultiblockProjectorBlock::new, Blocks.IRON_BLOCK, BlockBehaviour.Properties::noOcclusion);
 
-    public static final RegistrationHandle<Block, ProjectedPlaceholderBlock> PROJECTED_PLACEHOLDER = registerWithItemCopy(
+    public static final RegistrationHandle<Block, ProjectedPlaceholderBlock> PROJECTED_PLACEHOLDER = registerWithCopy(
         "projected_placeholder",
         ProjectedPlaceholderBlock::new, Blocks.STRUCTURE_VOID, BlockBehaviour.Properties::dynamicShape);
 

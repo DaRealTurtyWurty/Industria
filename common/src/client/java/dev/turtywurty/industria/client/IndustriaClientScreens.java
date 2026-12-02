@@ -10,7 +10,10 @@ import dev.turtywurty.industria.screen.SteamGeneratorScreen;
 import dev.turtywurty.industria.screen.WindTurbineScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
+
+import java.util.List;
 
 public final class IndustriaClientScreens {
     private IndustriaClientScreens() {
@@ -34,9 +37,9 @@ public final class IndustriaClientScreens {
         }
     }
 
-    public static void openMultiblockProjector(Level level, BlockPos pos) {
+    public static void openMultiblockProjector(Level level, BlockPos pos, List<Identifier> blueprints) {
         if (level.getBlockEntity(pos) instanceof MultiblockProjectorBlockEntity blockEntity) {
-            Minecraft.getInstance().gui.setScreen(new MultiblockProjectorScreen(blockEntity));
+            Minecraft.getInstance().gui.setScreen(new MultiblockProjectorScreen(blockEntity, blueprints));
         }
     }
 }

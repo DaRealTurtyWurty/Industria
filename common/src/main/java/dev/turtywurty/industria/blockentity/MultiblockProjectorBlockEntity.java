@@ -14,10 +14,12 @@ import dev.turtywurty.multiblocklib.match.BlockMatcherList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -38,9 +40,12 @@ import java.util.*;
 
 public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
     public static final Component TITLE = Industria.containerTitle("multiblock_projector");
+    private static final Identifier DEFAULT_BLUEPRINT = Industria.id("mixer");
 
+    private Identifier blueprintId = DEFAULT_BLUEPRINT;
+    private Identifier previewControllerId = DEFAULT_BLUEPRINT;
     private boolean projecting;
-    private int offsetX, offsetY, offsetZ;
+    private Vec3i offset = Vec3i.ZERO;
 
     private final List<MultiblockPart> multiblockParts = new ArrayList<>();
     private final Set<BlockPos> currentPositions = new HashSet<>();
@@ -49,28 +54,15 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
         super(ModBlocks.MULTIBLOCK_PROJECTOR.get(), ModBlockEntityTypes.MULTIBLOCK_PROJECTOR.get(), pos, state);
     }
 
-    private static List<MultiblockPart> createDefaultParts(MinecraftServer server) {
-        ConstructionBlueprint blueprint = server.reloadableRegistries().lookup()
-            .lookupOrThrow(ConstructionBlueprint.REGISTRY_KEY)
-            .get(ResourceKey.create(ConstructionBlueprint.REGISTRY_KEY, Industria.id("mixer")))
-            .map(Holder.Reference::value)
-            .orElse(ConstructionBlueprint.EMPTY);
-
-        List<MultiblockPart> parts = new ArrayList<>();
-        for (BlueprintPartDefinition definition : blueprint.assemblies()) {
-            parts.add(new MultiblockPart(definition));
-        }
-
-        return parts;
-    }
-
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
+        output.store("Blueprint", Identifier.CODEC, this.blueprintId);
+        output.store("PreviewController", Identifier.CODEC, this.previewControllerId);
         output.putBoolean("Projecting", this.projecting);
-        output.putInt("OffsetX", this.offsetX);
-        output.putInt("OffsetY", this.offsetY);
-        output.putInt("OffsetZ", this.offsetZ);
+        output.putInt("OffsetX", this.offset.getX());
+        output.putInt("OffsetY", this.offset.getY());
+        output.putInt("OffsetZ", this.offset.getZ());
         output.store("MultiblockParts", ExtraCodecs.listOf(MultiblockPart.CODEC), this.multiblockParts);
         output.store("CurrentPositions", ExtraCodecs.BLOCK_POS_SET_CODEC, this.currentPositions);
     }
@@ -78,11 +70,12 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        this.blueprintId = input.read("Blueprint", Identifier.CODEC).orElse(DEFAULT_BLUEPRINT);
+        this.previewControllerId = input.read("PreviewController", Identifier.CODEC).orElse(this.blueprintId);
         this.projecting = input.getBooleanOr("Projecting", false);
 
-        this.offsetX = input.getIntOr("OffsetX", 0);
-        this.offsetY = input.getIntOr("OffsetY", 0);
-        this.offsetZ = input.getIntOr("OffsetZ", 0);
+        this.offset = new Vec3i(input.getIntOr("OffsetX", 0), input.getIntOr("OffsetY", 0),
+            input.getIntOr("OffsetZ", 0));
 
         this.multiblockParts.clear();
         this.multiblockParts.addAll(input.read("MultiblockParts", ExtraCodecs.listOf(MultiblockPart.CODEC))
@@ -100,82 +93,85 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
         return this.projecting;
     }
 
-    public void setProjecting(boolean projecting) {
-        if (this.level == null || this.level.isClientSide() || this.projecting == projecting)
+    public Identifier getBlueprintId() {
+        return this.blueprintId;
+    }
+
+    public Identifier getPreviewControllerId() {
+        return this.previewControllerId;
+    }
+
+    public Vec3i getOffset() {
+        return this.offset;
+    }
+
+    public void applySettings(ServerPlayer player, Identifier blueprintId, Vec3i offset, boolean projecting) {
+        boolean switching = !this.blueprintId.equals(blueprintId);
+        boolean moving = !this.offset.equals(offset);
+        if (!switching && !moving && projecting == this.projecting)
             return;
 
-        if (projecting && this.multiblockParts.isEmpty()) {
-            List<MultiblockPart> parts = createDefaultParts(this.level.getServer());
-            if (parts.isEmpty()) {
-                Industria.LOGGER.warn(
-                    "Cannot start projector at {}. Blueprint 'industria:mixer' is missing or empty.",
-                    this.worldPosition);
+        List<MultiblockPart> parts = this.multiblockParts;
+        if (switching || (projecting && parts.isEmpty())) {
+            ConstructionBlueprint blueprint = player.level().getServer().reloadableRegistries().lookup()
+                .lookupOrThrow(ConstructionBlueprint.REGISTRY_KEY)
+                .get(ResourceKey.create(ConstructionBlueprint.REGISTRY_KEY, blueprintId))
+                .map(Holder.Reference::value).orElse(ConstructionBlueprint.EMPTY);
+            if (blueprint.assemblies().isEmpty()) {
+                player.sendOverlayMessage(Component.translatable("gui.industria.projector.missing_blueprint",
+                    blueprintId.toString()));
                 return;
             }
-
-            this.multiblockParts.addAll(parts);
+            parts = projecting ? blueprint.assemblies().stream().map(MultiblockPart::new).toList() : List.of();
         }
 
-        this.projecting = projecting;
-
-        updatePlaceholders(
-            this.projecting ? getProjectedPositions(this.offsetX, this.offsetY, this.offsetZ) : Set.of());
-        if (this.projecting) {
-            tryFinishProjection();
-        }
-
-        forceUpdate();
-    }
-
-    public int getOffsetX() {
-        return this.offsetX;
-    }
-
-    public void setOffset(int offsetX, int offsetY, int offsetZ) {
-        if ((this.offsetX == offsetX && this.offsetY == offsetY && this.offsetZ == offsetZ)
-            || !validateOffset(offsetX, offsetY, offsetZ))
+        Set<BlockPos> positions = getProjectedPositions(parts, offset);
+        if (moving && !positions.stream().allMatch(pos -> canUsePosition(pos)
+            && (getOwnedPlaceholder(pos) != null || canPlacePlaceholder(pos)))) {
+            player.sendOverlayMessage(Component.translatable("gui.industria.projector.blocked_offset"));
             return;
-
-        this.offsetX = offsetX;
-        this.offsetY = offsetY;
-        this.offsetZ = offsetZ;
-        if (this.projecting) {
-            updatePlaceholders(getProjectedPositions(offsetX, offsetY, offsetZ));
-            tryFinishProjection();
         }
 
+        if (switching) {
+            dropDepositedIngredients();
+        }
+        if (parts != this.multiblockParts) {
+            this.multiblockParts.clear();
+            this.multiblockParts.addAll(parts);
+            MultiblockDefinition definition = MultiblockLib.DEFINITION_MANAGER.get(blueprintId);
+            this.previewControllerId = definition == null ? blueprintId : definition.controllerBlockId();
+        }
+        this.blueprintId = blueprintId;
+        this.offset = offset;
+        this.projecting = projecting;
+        updatePlaceholders(projecting ? positions : Set.of());
+        tryFinishProjection();
         forceUpdate();
-    }
-
-    // TODO: Come back to this and also validate that its not beyond some maximum limit
-
-    private boolean validateOffset(int offsetX, int offsetY, int offsetZ) {
-        return this.level != null && !this.level.isClientSide()
-            && getProjectedPositions(offsetX, offsetY, offsetZ).stream().allMatch(pos -> canUsePosition(pos)
-                && (getOwnedPlaceholder(pos) != null || canPlacePlaceholder(pos)));
     }
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState oldState) {
         super.preRemoveSideEffects(pos, oldState);
+        dropDepositedIngredients();
+        updatePlaceholders(Set.of());
+    }
 
+    private void dropDepositedIngredients() {
         for (MultiblockPart part : this.multiblockParts) {
             List<ItemStack> consumedIngredients = part.getConsumedIngredients();
             for (ItemStack itemStack : consumedIngredients) {
                 if (!itemStack.isEmpty() && this.level != null) {
-                    Block.popResource(this.level, pos, itemStack);
+                    Block.popResource(this.level, this.worldPosition, itemStack);
                 }
             }
         }
-
-        updatePlaceholders(Set.of());
     }
 
-    private Set<BlockPos> getProjectedPositions(int offsetX, int offsetY, int offsetZ) {
-        BlockPos origin = this.worldPosition.offset(offsetX, offsetY, offsetZ);
+    private Set<BlockPos> getProjectedPositions(List<MultiblockPart> parts, Vec3i offset) {
+        BlockPos origin = this.worldPosition.offset(offset);
         Direction facing = getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         Set<BlockPos> positions = new HashSet<>();
-        for (MultiblockPart part : this.multiblockParts) {
+        for (MultiblockPart part : parts) {
             part.project(facing);
             for (BlockPos cell : part.boxesByCell.keySet()) {
                 positions.add(origin.offset(cell));
@@ -251,20 +247,12 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
         return null;
     }
 
-    public int getOffsetY() {
-        return this.offsetY;
-    }
-
-    public int getOffsetZ() {
-        return this.offsetZ;
-    }
-
     public List<MultiblockPart> getMultiblockParts() {
         return this.multiblockParts;
     }
 
     public BlockPos getProjectionOrigin() {
-        return this.worldPosition.offset(this.offsetX, this.offsetY, this.offsetZ);
+        return this.worldPosition.offset(this.offset);
     }
 
     public List<OrientedBox> getProjectedBoxes(MultiblockPart part) {
@@ -414,7 +402,7 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
             || !this.multiblockParts.stream().allMatch(MultiblockPart::isFilled))
             return;
 
-        MultiblockDefinition definition = MultiblockLib.DEFINITION_MANAGER.get(Industria.id("mixer"));
+        MultiblockDefinition definition = MultiblockLib.DEFINITION_MANAGER.get(this.blueprintId);
         if (definition == null)
             return;
 
@@ -447,7 +435,7 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
                 return;
 
             BlockState target = state.rotate(rotation);
-            if (pos.equals(controllerPos)) {
+            if (pos.equals(controllerPos) && target.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
                 target = target.setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
             }
 
@@ -469,7 +457,8 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
             && MultiblockPlacement.tryForm(level, controllerPos,
                 new ItemStack(definition.triggerItem())) == InteractionResult.SUCCESS) {
             this.multiblockParts.clear();
-            setProjecting(false);
+            this.projecting = false;
+            updatePlaceholders(Set.of());
             return;
         }
 
@@ -477,7 +466,7 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
             level.setBlockAndUpdate(cell.pos(), cell.original());
         }
 
-        updatePlaceholders(getProjectedPositions(this.offsetX, this.offsetY, this.offsetZ));
+        updatePlaceholders(getProjectedPositions(this.multiblockParts, this.offset));
     }
 
     public static class MultiblockPart {

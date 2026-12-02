@@ -1,5 +1,6 @@
 package dev.turtywurty.industria.init;
 
+import dev.turtywurty.industria.client.IndustriaClientScreens;
 import dev.turtywurty.industria.menu.SmelteryControllerMenu;
 import dev.turtywurty.industria.menu.UpgradeStationScreenHandler;
 import dev.turtywurty.industria.network.*;
@@ -20,6 +21,10 @@ public class ModClientPackets {
         networkService.registerClientHandler(PayloadPhase.PLAY, SyncWireDrawplateRecipesPayload.ID,
             (payload, context) -> context.enqueueWork(() -> WireDrawplateClientCache.update(payload.recipes())));
         networkService.onClientDisconnect(WireDrawplateClientCache::clear);
+
+        networkService.registerClientHandler(PayloadPhase.PLAY, OpenMultiblockProjectorPayload.TYPE,
+            (payload, context) -> context.enqueueWork(() -> context.player().ifPresent(player ->
+                IndustriaClientScreens.openMultiblockProjector(player.level(), payload.pos(), payload.blueprints()))));
 
         networkService.registerClientHandler(PayloadPhase.PLAY, OpenSeismicScannerPayload.ID,
             (payload, context) -> context

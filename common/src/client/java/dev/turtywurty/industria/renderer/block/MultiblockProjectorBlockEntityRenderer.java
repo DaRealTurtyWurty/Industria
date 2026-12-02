@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.turtywurty.industria.blockentity.MultiblockProjectorBlockEntity;
-import dev.turtywurty.industria.init.ModBlockEntityTypes;
 import dev.turtywurty.industria.mixin.ModelPartAccessor;
 import dev.turtywurty.industria.renderer.projector.MachinePreviewRenderer;
 import dev.turtywurty.industria.renderer.projector.ProjectorPass;
@@ -27,6 +26,7 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.FormattedCharSequence;
@@ -36,6 +36,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -78,6 +79,7 @@ public class MultiblockProjectorBlockEntityRenderer extends
             return;
 
         BlockPos origin = blockEntity.getProjectionOrigin();
+        state.previewType = BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(blockEntity.getPreviewControllerId());
         state.offset = Vec3.atLowerCornerOf(origin.subtract(state.blockPos));
 
         var spriteRandom = RandomSource.create(0);
@@ -169,10 +171,17 @@ public class MultiblockProjectorBlockEntityRenderer extends
             return;
 
         var lookup = new BlockEntityRenderState();
-        lookup.blockEntityType = ModBlockEntityTypes.MIXER.get();
-        BlockEntityRenderer<?, ?> renderer = context.blockEntityRenderDispatcher().getRenderer(lookup);
-        if (!(renderer instanceof MachinePreviewRenderer<?> preview))
+        lookup.blockEntityType = state.previewType;
+        BlockEntityRenderer<?, ?> renderer = state.previewType == null
+            ? null : context.blockEntityRenderDispatcher().getRenderer(lookup);
+        if (!(renderer instanceof MachinePreviewRenderer<?> preview)) {
+            for (ProjectedPart part : state.parts) {
+                int color = part.isFilled() ? 0xFFA6F19B : part.color();
+                queue.submitCustomGeometry(matrices, RenderTypes.lines(),
+                    (pose, vertices) -> part.boxes().forEach(box -> drawBox(pose, vertices, box, color)));
+            }
             return;
+        }
 
         Direction facing = state.blockState.getValue(BlockStateProperties.HORIZONTAL_FACING);
         float yaw = (float) Math.atan2(facing.getStepX(), facing.getStepZ());
@@ -195,6 +204,26 @@ public class MultiblockProjectorBlockEntityRenderer extends
         }
 
         matrices.popPose();
+    }
+
+    private static void drawBox(PoseStack.Pose pose, VertexConsumer vertices, OrientedBox box, int color) {
+        Vec3[] corners = new Vec3[8];
+        for (int i = 0; i < corners.length; i++) {
+            corners[i] = box.corner(i);
+        }
+        // Each bit in the corner index selects a side along one of the box's axes.
+        for (int i = 0; i < corners.length; i++) {
+            for (int axis = 1; axis <= 4; axis <<= 1) {
+                if ((i & axis) != 0)
+                    continue;
+
+                Vec3 start = corners[i];
+                Vec3 end = corners[i | axis];
+                var normal = end.subtract(start).normalize().toVector3f();
+                vertices.addVertex(pose, start.toVector3f()).setColor(color).setNormal(pose, normal).setLineWidth(2);
+                vertices.addVertex(pose, end.toVector3f()).setColor(color).setNormal(pose, normal).setLineWidth(2);
+            }
+        }
     }
 
     private static <S extends BlockEntityRenderState> void submitPreview(
@@ -360,6 +389,7 @@ public class MultiblockProjectorBlockEntityRenderer extends
 
     public static class MultiblockProjectorState extends IndustriaBlockEntityRenderState {
         private final List<ProjectedPart> parts = new ArrayList<>();
+        private @Nullable BlockEntityType<?> previewType;
         private Vec3 offset = Vec3.ZERO;
 
         public MultiblockProjectorState() {
