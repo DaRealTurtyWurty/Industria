@@ -7,17 +7,23 @@ import dev.turtywurty.industria.block.ProjectedPlaceholderBlock;
 import dev.turtywurty.industria.init.ModBlockEntityTypes;
 import dev.turtywurty.industria.init.ModBlocks;
 import dev.turtywurty.industria.util.*;
+import dev.turtywurty.multiblocklib.MultiblockLib;
+import dev.turtywurty.multiblocklib.MultiblockPlacement;
+import dev.turtywurty.multiblocklib.data.MultiblockDefinition;
+import dev.turtywurty.multiblocklib.match.BlockMatcherList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
@@ -114,6 +120,10 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
 
         updatePlaceholders(
             this.projecting ? getProjectedPositions(this.offsetX, this.offsetY, this.offsetZ) : Set.of());
+        if (this.projecting) {
+            tryFinishProjection();
+        }
+
         forceUpdate();
     }
 
@@ -131,6 +141,7 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
         this.offsetZ = offsetZ;
         if (this.projecting) {
             updatePlaceholders(getProjectedPositions(offsetX, offsetY, offsetZ));
+            tryFinishProjection();
         }
 
         forceUpdate();
@@ -206,6 +217,12 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
             }
 
             this.currentPositions.remove(pos);
+        }
+    }
+
+    public void onPlaceholderRestored(BlockPos pos) {
+        if (this.currentPositions.remove(pos)) {
+            setChanged();
         }
     }
 
@@ -381,10 +398,86 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
             }
 
             part.filled = complete;
+            if (complete) {
+                tryFinishProjection();
+            }
+
             forceUpdate();
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    private void tryFinishProjection() {
+        if (!this.projecting || !(this.level instanceof ServerLevel level)
+            || this.multiblockParts.isEmpty()
+            || !this.multiblockParts.stream().allMatch(MultiblockPart::isFilled))
+            return;
+
+        MultiblockDefinition definition = MultiblockLib.DEFINITION_MANAGER.get(Industria.id("mixer"));
+        if (definition == null)
+            return;
+
+        BlockPos controllerPos = getProjectionOrigin();
+        Direction facing = getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
+        Rotation rotation = switch (facing) {
+            case EAST -> Rotation.CLOCKWISE_90;
+            case SOUTH -> Rotation.CLOCKWISE_180;
+            case WEST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
+
+        record Cell(BlockPos pos, BlockState target, BlockState original) {
+        }
+
+        List<Cell> cells = new ArrayList<>();
+        for (BlockPos local : definition.pattern().positions()) {
+            BlockPos offset = local.subtract(definition.controllerPos()).rotate(rotation);
+            BlockPos pos = controllerPos.offset(offset);
+            if (!canUsePosition(pos) || pos.equals(this.worldPosition))
+                return;
+
+            ProjectedPlaceholderBlockEntity placeholder = getOwnedPlaceholder(pos);
+            if (placeholder == null && !canPlacePlaceholder(pos))
+                return;
+
+            BlockMatcherList matcher = definition.pattern().matcherAt(local);
+            BlockState state = matcher == null ? null : matcher.exampleState().orElse(null);
+            if (state == null)
+                return;
+
+            BlockState target = state.rotate(rotation);
+            if (pos.equals(controllerPos)) {
+                target = target.setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+            }
+
+            BlockState original = placeholder == null
+                ? this.level.getBlockState(pos)
+                : placeholder.getOriginalState();
+            cells.add(new Cell(pos, target, original));
+        }
+
+        int placed = 0;
+        for (Cell cell : cells) {
+            if (!level.setBlock(cell.pos(), cell.target(), Block.UPDATE_CLIENTS))
+                break;
+
+            placed++;
+        }
+
+        if (placed == cells.size()
+            && MultiblockPlacement.tryForm(level, controllerPos,
+                new ItemStack(definition.triggerItem())) == InteractionResult.SUCCESS) {
+            this.multiblockParts.clear();
+            setProjecting(false);
+            return;
+        }
+
+        for (Cell cell : cells.subList(0, placed)) {
+            level.setBlockAndUpdate(cell.pos(), cell.original());
+        }
+
+        updatePlaceholders(getProjectedPositions(this.offsetX, this.offsetY, this.offsetZ));
     }
 
     public static class MultiblockPart {

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.turtywurty.industria.blockentity.MixerBlockEntity;
 import dev.turtywurty.industria.model.MixerModel;
+import dev.turtywurty.industria.renderer.projector.MachinePreviewRenderer;
 import dev.turtywurty.industria.state.MixerRenderState;
 import dev.turtywurty.industria.util.ColorMode;
 import dev.turtywurty.industria.util.InWorldFluidRenderingComponent;
@@ -12,13 +13,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import net.minecraft.resources.Identifier;
 
-public class MixerBlockEntityRenderer extends IndustriaBlockEntityRenderer<MixerBlockEntity, MixerRenderState> {
+public class MixerBlockEntityRenderer extends IndustriaBlockEntityRenderer<MixerBlockEntity, MixerRenderState>
+    implements MachinePreviewRenderer<MixerRenderState> {
     private final MixerModel model;
     private final MixerModel glassModel;
     private final InWorldFluidRenderingComponent fluidRenderer = new InWorldFluidRenderingComponent();
@@ -71,11 +73,12 @@ public class MixerBlockEntityRenderer extends IndustriaBlockEntityRenderer<Mixer
         int light,
         int overlay
     ) {
-        Identifier texture = state.isMixing ? MixerModel.CLOSED_TEXTURE_LOCATION : MixerModel.OPEN_TEXTURE_LOCATION;
-        ModelSubmitUtils.submitModel(queue, this.model,
-            state,
-            matrices, this.model.renderType(texture),
-            light, overlay, 0, state.breakProgress);
+        submitBody(state, matrices, (model1, poses, renderType) -> ModelSubmitUtils.submitModel(
+            queue,
+            model1, state,
+            poses, renderType,
+            light, overlay, 0,
+            state.breakProgress));
 
         float tankHalfWidth = 13.25f / 16f;
         float x1 = -tankHalfWidth;
@@ -142,9 +145,38 @@ public class MixerBlockEntityRenderer extends IndustriaBlockEntityRenderer<Mixer
             x2, maxHeightPixels, z2,
             0xFFFFFFFF, ColorMode.MULTIPLICATION);
 
-        ModelSubmitUtils.submitModel(queue, this.glassModel,
-            state,
-            matrices, this.glassModel.renderType(texture),
-            light, overlay, 0, state.breakProgress);
+        submitGlass(state, matrices, (model1, poses, renderType) -> ModelSubmitUtils.submitModel(
+            queue,
+            model1, state,
+            poses, renderType,
+            light, overlay, 0,
+            state.breakProgress));
+    }
+
+    @Override
+    public MixerRenderState createPreviewState() {
+        return createRenderState();
+    }
+
+    private void submitBody(MixerRenderState state, PoseStack poses, ModelPassSink<MixerRenderState> sink) {
+        Identifier texture = state.isMixing
+            ? MixerModel.CLOSED_TEXTURE_LOCATION
+            : MixerModel.OPEN_TEXTURE_LOCATION;
+
+        sink.submit(this.model, poses, this.model.renderType(texture));
+    }
+
+    private void submitGlass(MixerRenderState state, PoseStack poses, ModelPassSink<MixerRenderState> sink) {
+        Identifier texture = state.isMixing
+            ? MixerModel.CLOSED_TEXTURE_LOCATION
+            : MixerModel.OPEN_TEXTURE_LOCATION;
+
+        sink.submit(this.glassModel, poses, this.glassModel.renderType(texture));
+    }
+
+    @Override
+    public void submitStructure(MixerRenderState state, PoseStack poses, ModelPassSink<MixerRenderState> sink) {
+        submitBody(state, poses, sink);
+        submitGlass(state, poses, sink);
     }
 }

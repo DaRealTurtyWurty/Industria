@@ -2,41 +2,49 @@ package dev.turtywurty.industria.renderer.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import dev.turtywurty.industria.blockentity.MultiblockProjectorBlockEntity;
+import dev.turtywurty.industria.init.ModBlockEntityTypes;
+import dev.turtywurty.industria.mixin.ModelPartAccessor;
+import dev.turtywurty.industria.renderer.projector.MachinePreviewRenderer;
+import dev.turtywurty.industria.renderer.projector.ProjectorPass;
 import dev.turtywurty.industria.state.IndustriaBlockEntityRenderState;
 import dev.turtywurty.industria.util.IndustriaIngredient;
 import dev.turtywurty.industria.util.OrientedBox;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderSet;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Random;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.core.HolderSet;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.Level;
-import net.minecraft.core.BlockPos;
+import java.util.Map;
 
 public class MultiblockProjectorBlockEntityRenderer extends
     IndustriaBlockEntityRenderer<MultiblockProjectorBlockEntity, MultiblockProjectorBlockEntityRenderer.MultiblockProjectorState> {
@@ -69,14 +77,9 @@ public class MultiblockProjectorBlockEntityRenderer extends
         if (!blockEntity.isProjecting() || level == null)
             return;
 
-        MultiblockProjectorBlockEntity.MultiblockPart targetedPart = Minecraft
-            .getInstance().hitResult instanceof BlockHitResult hit
-                ? blockEntity.getTargetedPart(hit)
-                : null;
         BlockPos origin = blockEntity.getProjectionOrigin();
         state.offset = Vec3.atLowerCornerOf(origin.subtract(state.blockPos));
 
-        var random = new Random(state.blockPos.asLong());
         var spriteRandom = RandomSource.create(0);
         var itemState = new ItemStackRenderState();
         long iconFrame = level.getGameTime() / 20;
@@ -87,14 +90,10 @@ public class MultiblockProjectorBlockEntityRenderer extends
 
             AABB bounds = blockEntity.getWorldBounds(part).move(-origin.getX(), -origin.getY(), -origin.getZ());
 
-            int color = ARGB.color(255, random.nextInt(255), random.nextInt(255), random.nextInt(255));
-            if (part.isFilled()) {
-                color = 0xFF00FF00;
-            } else if (part == targetedPart) {
-                color = ARGB.scaleRGB(color, 1.5f);
-            }
+            int color = CommonColors.WHITE;
 
             List<IngredientProgress> progress = new ArrayList<>(part.getIngredients().size());
+            List<Float> progressPercentages = new ArrayList<>(part.getIngredients().size());
             for (int i = 0; i < part.getIngredients().size(); i++) {
                 IndustriaIngredient ingredient = part.getIngredients().get(i);
                 int required = ingredient.stackData().count();
@@ -116,9 +115,21 @@ public class MultiblockProjectorBlockEntityRenderer extends
                 }
 
                 progress.add(new IngredientProgress(icon, count, countColor));
+                progressPercentages.add(deposited == 0 ? 0 : (float) deposited / required);
             }
 
-            state.parts.add(new ProjectedPart(boxes, bounds, color, progress));
+            float progressPercent = progressPercentages.isEmpty()
+                ? 1.0f
+                : progressPercentages.stream().reduce(0f, Float::sum) / progressPercentages.size();
+
+            state.parts.add(new ProjectedPart(
+                List.copyOf(part.getDefinition().parts()),
+                boxes,
+                bounds,
+                color,
+                progress,
+                part.isFilled(),
+                progressPercent));
         }
     }
 
@@ -154,39 +165,83 @@ public class MultiblockProjectorBlockEntityRenderer extends
         int light,
         int overlay
     ) {
-        for (ProjectedPart part : state.parts) {
-            queue.submitCustomGeometry(matrices, RenderTypes.lines(), (pose, vertices) -> {
-                for (OrientedBox box : part.boxes()) {
-                    Vec3[] corners = new Vec3[8];
-                    for (int i = 0; i < corners.length; i++) {
-                        corners[i] = box.corner(i);
-                    }
+        if (state.parts.isEmpty())
+            return;
 
-                    for (int i = 0; i < corners.length; i++) {
-                        for (int axis = 1; axis <= 4; axis <<= 1) {
-                            if ((i & axis) == 0) {
-                                Vec3 a = corners[i];
-                                Vec3 b = corners[i | axis];
-                                Vec3 normal = b.subtract(a).normalize();
-                                addLineVertex(vertices, pose, a, normal, part.color());
-                                addLineVertex(vertices, pose, b, normal, part.color());
-                            }
-                        }
-                    }
-                }
-            });
+        var lookup = new BlockEntityRenderState();
+        lookup.blockEntityType = ModBlockEntityTypes.MIXER.get();
+        BlockEntityRenderer<?, ?> renderer = context.blockEntityRenderDispatcher().getRenderer(lookup);
+        if (!(renderer instanceof MachinePreviewRenderer<?> preview))
+            return;
+
+        Direction facing = state.blockState.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        float yaw = (float) Math.atan2(facing.getStepX(), facing.getStepZ());
+
+        matrices.pushPose();
+        matrices.translate(0.5, 1.5, 0.5);
+        matrices.rotate(Axis.YP.rotation(yaw));
+        matrices.scale(-1, -1, 1);
+        Vec3 origin = Vec3.atLowerCornerOf(state.blockPos).add(state.offset);
+        for (ProjectedPart part : state.parts) {
+            Map<String, Integer> colors = new HashMap<>();
+            for (String name : part.modelPartNames()) {
+                colors.put(name, part.color());
+            }
+
+            SubmitNodeCollector destination = part.isFilled()
+                ? queue
+                : ProjectorPass.collector(part.opacity(), origin.add(part.bounds().getCenter()));
+            submitPreview(preview, matrices, destination, colors, light, overlay);
         }
+
+        matrices.popPose();
     }
 
-    private static void addLineVertex(
-        VertexConsumer vertices,
-        PoseStack.Pose pose,
-        Vec3 point,
-        Vec3 normal,
-        int color
+    private static <S extends BlockEntityRenderState> void submitPreview(
+        MachinePreviewRenderer<S> preview,
+        PoseStack poses,
+        SubmitNodeCollector queue,
+        Map<String, Integer> partColors,
+        int light,
+        int overlay
     ) {
-        vertices.addVertex(pose, (float) point.x, (float) point.y, (float) point.z)
-            .setColor(color).setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z).setLineWidth(2);
+        S idle = preview.createPreviewState();
+
+        preview.submitStructure(idle, poses,
+            (model, passPoses, renderType) -> queue.submitCustomGeometry(passPoses, renderType, (pose, vertices) -> {
+                var drawPoses = new PoseStack();
+                drawPoses.last().set(pose);
+                model.setupAnim(idle);
+                drawSelected("", model.root(), drawPoses, vertices, partColors, light, overlay);
+            }));
+    }
+
+    private static void drawSelected(
+        String name,
+        ModelPart part,
+        PoseStack poses,
+        VertexConsumer vertices,
+        Map<String, Integer> partColors,
+        int light,
+        int overlay
+    ) {
+        if (!part.visible)
+            return;
+
+        Integer color = partColors.get(name);
+        if (color != null) {
+            part.render(poses, vertices, light, overlay, color);
+            return;
+        }
+
+        poses.pushPose();
+        part.translateAndRotate(poses);
+        Map<String, ModelPart> children = ((ModelPartAccessor) (Object) part).industria$getChildren();
+        for (Map.Entry<String, ModelPart> child : children.entrySet()) {
+            drawSelected(child.getKey(), child.getValue(), poses, vertices, partColors, light, overlay);
+        }
+
+        poses.popPose();
     }
 
     @Override
@@ -200,7 +255,7 @@ public class MultiblockProjectorBlockEntityRenderer extends
         matrices.pushPose();
         matrices.translate(state.offset.x, state.offset.y, state.offset.z);
         for (ProjectedPart part : state.parts) {
-            if (!part.progress().isEmpty()) {
+            if (!part.isFilled() && !part.progress().isEmpty()) {
                 submitBillboard(part, matrices, queue, camera);
             }
         }
@@ -286,7 +341,18 @@ public class MultiblockProjectorBlockEntityRenderer extends
             .setNormal(pose, 0, 0, 1);
     }
 
-    private record ProjectedPart(List<OrientedBox> boxes, AABB bounds, int color, List<IngredientProgress> progress) {
+    private record ProjectedPart(
+        List<String> modelPartNames,
+        List<OrientedBox> boxes,
+        AABB bounds,
+        int color,
+        List<IngredientProgress> progress,
+        boolean isFilled,
+        float progressPercent
+    ) {
+        public float opacity() {
+            return isFilled ? 1.0f : 0.4f + 0.6f * Math.clamp(progressPercent, 0.0f, 1.0f);
+        }
     }
 
     private record IngredientProgress(@Nullable TextureAtlasSprite icon, FormattedCharSequence count, int color) {

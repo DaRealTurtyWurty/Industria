@@ -1,19 +1,16 @@
 package dev.turtywurty.industria.util;
 
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.CompareOp;
-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.*;
 import dev.turtywurty.industria.Industria;
 import dev.turtywurty.turtymultiloader.client.registration.ClientRegistrations;
-import java.util.function.Function;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
+
+import java.util.function.Function;
 
 /**
  * Shared custom render types used by Industria renderers and models.
@@ -40,6 +37,16 @@ public final class IndustriaRenderTypes {
                 .sortOnUpload()
                 .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
                 .createRenderSetup()));
+
+    public static final RenderPipeline COMPOSITE = ClientRegistrations.registerRenderPipeline(
+        RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
+            .withLocation(Industria.id("pipeline/projector_composite"))
+            .withVertexShader("core/screenquad")
+            .withFragmentShader(Industria.id("core/projector_composite"))
+            .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+            .withColorTargetState(new ColorTargetState(BlendFunction.ENTITY_OUTLINE_BLIT))
+            .build());
 
     private IndustriaRenderTypes() {
     }

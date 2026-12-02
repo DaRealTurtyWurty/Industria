@@ -3,6 +3,7 @@ package dev.turtywurty.industria.blockentity;
 import dev.turtywurty.industria.init.ModBlockEntityTypes;
 import dev.turtywurty.industria.init.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
@@ -12,12 +13,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-import java.util.WeakHashMap;
-import net.minecraft.server.MinecraftServer;
+import java.util.*;
 
 public class ProjectedPlaceholderBlockEntity extends IndustriaBlockEntity {
     private static final Map<ServerLevel, Map<ChunkPos, Set<BlockPos>>> WAITING_FOR_OWNER_CHUNK = new WeakHashMap<>();
@@ -72,7 +68,7 @@ public class ProjectedPlaceholderBlockEntity extends IndustriaBlockEntity {
                 if (placeholderChunk != null
                     && placeholderChunk.getBlockEntity(pos) instanceof ProjectedPlaceholderBlockEntity placeholder
                     && placeholder.projectorPos != null && chunkPos.contains(placeholder.projectorPos)) {
-                    placeholder.restoreIfOwnerMissing(level, chunk);
+                    placeholder.restoreIfUnprojected(level, chunk);
                 }
             }
         }
@@ -88,7 +84,7 @@ public class ProjectedPlaceholderBlockEntity extends IndustriaBlockEntity {
             if (ownerChunk == null) {
                 waiting.computeIfAbsent(ownerPos, _ -> new HashSet<>()).add(pos);
             } else {
-                placeholder.restoreIfOwnerMissing(level, ownerChunk);
+                placeholder.restoreIfUnprojected(level, ownerChunk);
             }
         }
     }
@@ -103,9 +99,17 @@ public class ProjectedPlaceholderBlockEntity extends IndustriaBlockEntity {
         }
     }
 
-    private void restoreIfOwnerMissing(ServerLevel level, LevelChunk ownerChunk) {
-        if (!ownerChunk.getBlockState(this.projectorPos).is(ModBlocks.MULTIBLOCK_PROJECTOR.get())) {
-            level.setBlockAndUpdate(this.worldPosition, this.originalState);
+    private void restoreIfUnprojected(ServerLevel level, LevelChunk ownerChunk) {
+        MultiblockProjectorBlockEntity projector = ownerChunk
+            .getBlockEntity(this.projectorPos, ModBlockEntityTypes.MULTIBLOCK_PROJECTOR.get())
+            .orElse(null);
+        if (projector != null
+            && projector.isProjecting()
+            && !projector.getMultiblockParts(this.worldPosition).isEmpty())
+            return;
+
+        if (level.setBlockAndUpdate(this.worldPosition, this.originalState) && projector != null) {
+            projector.onPlaceholderRestored(this.worldPosition);
         }
     }
 

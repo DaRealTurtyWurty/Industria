@@ -10,7 +10,8 @@
     "GuiMixin",
     "HumanoidModelMixin",
     "LocalPlayerMixin",
-    "ModelPartAccessor"
+    "ModelPartAccessor",
+    "LevelRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
