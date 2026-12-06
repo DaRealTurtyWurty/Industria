@@ -13,6 +13,8 @@ public class ModModels {
 
     public static final AdditionalModel<BlockStateModel> MECHANICAL_SHAFT_MODEL = ClientRegistrations
         .registerAdditionalBlockStateModel(Industria.id("block/mechanical_shaft"));
+    public static final AdditionalModel<BlockStateModel> GEARBOX_SOCKET_MODEL = ClientRegistrations
+        .registerAdditionalBlockStateModel(Industria.id("block/gearbox_socket"));
 
     public static void init() {
         ModPipeConnectionModels.init();

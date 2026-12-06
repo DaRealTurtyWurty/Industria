@@ -1,5 +1,6 @@
 package dev.turtywurty.industria.mechanical;
 
+import dev.turtywurty.industria.block.GearboxBlock;
 import dev.turtywurty.industria.block.MechanicalShaftBlock;
 import dev.turtywurty.industria.network.mechanical.MechanicalShaftChunkPayload;
 import dev.turtywurty.industria.network.mechanical.MechanicalShaftRotationPayload;
@@ -8,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -27,7 +29,8 @@ public final class MechanicalShaftRotationSync {
         Map<ChunkPos, Map<MechanicalNetwork, Set<BlockPos>>> newShaftsByChunk = new HashMap<>();
         shaftChunksByNetwork.clear();
         networksByPos.forEach((pos, network) -> {
-            if (level.getBlockState(pos).getBlock() instanceof MechanicalShaftBlock) {
+            Block block = level.getBlockState(pos).getBlock();
+            if (block instanceof MechanicalShaftBlock || block instanceof GearboxBlock) {
                 ChunkPos chunk = ChunkPos.containing(pos);
                 newShaftsByChunk.computeIfAbsent(chunk, _ -> new HashMap<>())
                     .computeIfAbsent(network, _ -> new HashSet<>()).add(pos);

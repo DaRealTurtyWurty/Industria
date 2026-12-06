@@ -1005,28 +1005,6 @@ public final class IndustriaModels {
             }
         }
 
-        for (Direction face : Direction.values()) {
-            List<Direction> perpendicular = Arrays.stream(Direction.values())
-                .filter(direction -> direction.getAxis() != face.getAxis())
-                .toList();
-            Direction first = perpendicular.getFirst();
-            Direction[] others = perpendicular.subList(1, perpendicular.size()).toArray(Direction[]::new);
-
-            Variant.SimpleModelState socketRotation = switch (face) {
-                case UP -> Variant.SimpleModelState.DEFAULT.withX(Quadrant.R270);
-                case DOWN -> Variant.SimpleModelState.DEFAULT.withX(Quadrant.R90);
-                default -> rotationFor(face);
-            };
-
-            MultiVariant socket = createWeightedVariant(GEARBOX_SOCKET, socketRotation);
-            multipart.with(new ConditionBuilder()
-                .term(GearboxBlock.INPUT, face)
-                .term(GearboxBlock.OUTPUT, first, others), socket);
-            multipart.with(new ConditionBuilder()
-                .term(GearboxBlock.OUTPUT, face)
-                .term(GearboxBlock.INPUT, first, others), socket);
-        }
-
         generator.blockStateOutput.accept(multipart);
     }
 
