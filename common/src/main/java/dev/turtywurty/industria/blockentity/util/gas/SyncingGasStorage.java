@@ -56,4 +56,8 @@ public class SyncingGasStorage extends SingleGasStorage implements SyncableStora
     public boolean canExtract(GasStack stack) {
         return getResource().equals(stack.variant()) && stack.amount() <= getAmount();
     }
+
+    public GasStack getGasStack() {
+        return new GasStack(getResource(), getAmount());
+    }
 }

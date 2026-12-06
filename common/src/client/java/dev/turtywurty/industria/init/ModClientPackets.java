@@ -23,8 +23,8 @@ public class ModClientPackets {
         networkService.onClientDisconnect(WireDrawplateClientCache::clear);
 
         networkService.registerClientHandler(PayloadPhase.PLAY, OpenMultiblockProjectorPayload.TYPE,
-            (payload, context) -> context.enqueueWork(() -> context.player().ifPresent(player ->
-                IndustriaClientScreens.openMultiblockProjector(player.level(), payload.pos(), payload.blueprints()))));
+            (payload, context) -> context.enqueueWork(() -> context.player().ifPresent(player -> IndustriaClientScreens
+                .openMultiblockProjector(player.level(), payload.pos(), payload.blueprints()))));
 
         networkService.registerClientHandler(PayloadPhase.PLAY, OpenSeismicScannerPayload.ID,
             (payload, context) -> context

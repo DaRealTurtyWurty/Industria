@@ -10,6 +10,9 @@ import dev.turtywurty.turtymultiloader.client.registration.ClientRegistrations;
 
 public class ModEntityModelLayers {
     public static void init() {
+        ClientRegistrations.registerModelLayer(ChemicalReactorModel.FORMED, ChemicalReactorModel::createFormedLayer);
+        ClientRegistrations.registerModelLayer(ChemicalReactorModel.CONTROLLER,
+            ChemicalReactorModel::createControllerLayer);
         ClientRegistrations.registerModelLayer(BlastFurnaceBlockEntityRenderer.LAYER,
             BlastFurnaceBlockEntityRenderer::createLayer);
         ClientRegistrations.registerModelLayer(CokeOvenModel.LAYER_LOCATION, CokeOvenModel::createMainLayer);

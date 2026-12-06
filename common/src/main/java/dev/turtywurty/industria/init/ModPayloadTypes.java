@@ -192,7 +192,8 @@ public class ModPayloadTypes {
         registerServerbound(UpdateMultiblockProjectorPayload.TYPE, UpdateMultiblockProjectorPayload.CODEC,
             (payload, context) -> context.sender().ifPresent(player -> {
                 if (payload.pos().distToCenterSqr(player.position()) < 64 && player.level().isLoaded(payload.pos())
-                    && player.level().getBlockEntity(payload.pos()) instanceof MultiblockProjectorBlockEntity projector) {
+                    && player.level()
+                        .getBlockEntity(payload.pos()) instanceof MultiblockProjectorBlockEntity projector) {
                     projector.applySettings(player,
                         payload.blueprint().orElse(projector.getBlueprintId()),
                         payload.offset().orElse(projector.getOffset()),

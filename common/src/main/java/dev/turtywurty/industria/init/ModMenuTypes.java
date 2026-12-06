@@ -107,6 +107,9 @@ public class ModMenuTypes {
     public static final ExtendedMenuRegistration<CokeOvenMenu, BlockPosPayload> COKE_OVEN = register(
         "coke_oven", CokeOvenMenu::new, BlockPosPayload.CODEC);
 
+    public static final ExtendedMenuRegistration<ChemicalReactorMenu, BlockPosPayload> CHEMICAL_REACTOR = register(
+        "chemical_reactor", ChemicalReactorMenu::new, BlockPosPayload.CODEC);
+
     public static final ExtendedMenuRegistration<BlastFurnaceMenu, BlockPosPayload> BLAST_FURNACE = register(
         "blast_furnace", BlastFurnaceMenu::new, BlockPosPayload.CODEC);
 

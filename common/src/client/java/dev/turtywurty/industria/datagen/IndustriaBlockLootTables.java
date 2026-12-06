@@ -142,6 +142,8 @@ public final class IndustriaBlockLootTables implements LootTableSubProvider {
         dropSelf(ModBlocks.SHAFT.get());
         dropSelf(ModBlocks.GEARBOX.get());
         dropSelf(ModBlocks.WIND_MILL.get());
+
+        dropSelf(ModBlocks.CHEMICAL_REACTOR.get());
     }
 
     private void add(Block block, Function<Block, LootTable.Builder> factory) {

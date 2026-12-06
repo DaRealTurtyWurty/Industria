@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "industria:block/steel_block",
+    "model": {
+      "type": "industria:block_entity_item",
+      "model_layer": { "id": "industria:chemical_reactor", "name": "controller" },
+      "texture": "industria:textures/block/chemical_reactor.png"
+    }
+  }
+}

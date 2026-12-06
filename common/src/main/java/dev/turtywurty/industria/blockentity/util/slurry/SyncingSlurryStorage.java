@@ -56,4 +56,8 @@ public class SyncingSlurryStorage extends SingleSlurryStorage implements Syncabl
     public boolean canExtract(SlurryStack stack) {
         return getResource().equals(stack.variant()) && stack.amount() <= getAmount();
     }
+
+    public SlurryStack getSlurryStack() {
+        return new SlurryStack(getResource(), getAmount());
+    }
 }

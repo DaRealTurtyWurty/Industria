@@ -1,0 +1,42 @@
+{
+  "trigger_item": "industria:wrench",
+  "controller_block": "industria:chemical_reactor",
+  "allowed_rotations": [
+    "none",
+    "cw_90",
+    "cw_180",
+    "cw_270"
+  ],
+  "allow_mirror": false,
+  "controller": [
+    1,
+    1,
+    0
+  ],
+  "pattern": {
+    "type": "multiblocklib:grid",
+    "layers": [
+      [
+        [
+          "minecraft:copper_block",
+          "industria:steel_block",
+          "minecraft:iron_block"
+        ]
+      ],
+      [
+        [
+          "minecraft:hopper",
+          "industria:chemical_reactor",
+          "minecraft:cauldron"
+        ]
+      ],
+      [
+        [
+          "minecraft:oxidized_copper",
+          "industria:steel_block",
+          "minecraft:cut_copper"
+        ]
+      ]
+    ]
+  }
+}

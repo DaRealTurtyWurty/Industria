@@ -73,6 +73,9 @@ public class ModRecipeSerializers {
     public static final RegistrationHandle<RecipeSerializer<?>, RecipeSerializer<BlastFurnaceRecipe>> BLAST_FURNACE = register(
         "blast_furnace", () -> BlastFurnaceRecipe.SERIALIZER);
 
+    public static final RegistrationHandle<RecipeSerializer<?>, RecipeSerializer<ChemicalReactorRecipe>> CHEMICAL_REACTOR = register(
+        "chemical_reactor", () -> ChemicalReactorRecipe.SERIALIZER);
+
     public static <T extends Recipe<?>> RegistrationHandle<RecipeSerializer<?>, RecipeSerializer<T>> register(
         String name,
         Supplier<RecipeSerializer<T>> serializer

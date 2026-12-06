@@ -2,6 +2,8 @@ package dev.turtywurty.industria.datagen;
 
 import dev.turtywurty.gasapi.api.GasVariant;
 import dev.turtywurty.industria.Industria;
+import dev.turtywurty.industria.blockentity.ChemicalReactorBlockEntity.OperatingRange;
+import dev.turtywurty.industria.blockentity.ChemicalReactorBlockEntity.ReactorConditions;
 import dev.turtywurty.industria.blockentity.util.fluid.FluidStack;
 import dev.turtywurty.industria.blockentity.util.gas.GasStack;
 import dev.turtywurty.industria.blockentity.util.slurry.SlurryStack;
@@ -51,6 +53,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 public final class IndustriaRecipes {
     private IndustriaRecipes() {
@@ -906,6 +909,17 @@ public final class IndustriaRecipes {
                         FluidAmounts.INGOT * 6),
                     new ItemStackTemplate(ModItems.SLAG.get()),
                     400, "crushed_iron_to_molten_iron");
+
+                offerChemicalReactorRecipe(output, new ChemicalReactorRecipeBuilder(200)
+                    .conditions(new ReactorConditions(
+                        new OperatingRange(OptionalDouble.of(40), OptionalDouble.of(50)),
+                        new OperatingRange(OptionalDouble.of(5), OptionalDouble.empty())))
+                    .input(new IndustriaIngredient(2, ModItems.SODIUM_HYDROXIDE.get()))
+                    .input(new GasStack(GasVariant.of(ModGases.CARBON_DIOXIDE.holder()), FluidAmounts.BOTTLE))
+                    .output(new OutputItemStack(ModItems.SODIUM_CARBONATE.get(), 1, 1))
+                    .output(new FluidStack(ResourceTypes.FLUID.of(BuiltInRegistries.FLUID.wrapAsHolder(Fluids.WATER)),
+                        FluidAmounts.BOTTLE)),
+                    "sodium_carbonate");
             }
 
             private void metalStorageRecipes(
@@ -1230,6 +1244,14 @@ public final class IndustriaRecipes {
     ) {
         new AgitatorRecipeBuilder(inputs, outputs, processTime, energyCost)
             .offerTo(exporter, ResourceKey.create(Registries.RECIPE, Industria.id("agitator_" + name)));
+    }
+
+    private static void offerChemicalReactorRecipe(
+        RecipeOutput exporter,
+        ChemicalReactorRecipeBuilder builder,
+        String name
+    ) {
+        builder.offerTo(exporter, ResourceKey.create(Registries.RECIPE, Industria.id("chemical_reactor_" + name)));
     }
 
     private static void offerDistillationTower(

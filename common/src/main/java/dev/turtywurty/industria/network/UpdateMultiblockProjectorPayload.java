@@ -12,10 +12,13 @@ import net.minecraft.resources.Identifier;
 import java.util.Optional;
 
 public record UpdateMultiblockProjectorPayload(
-    BlockPos pos, Optional<Identifier> blueprint, Optional<Vec3i> offset, Optional<Boolean> projecting
+    BlockPos pos,
+    Optional<Identifier> blueprint,
+    Optional<Vec3i> offset,
+    Optional<Boolean> projecting
 ) implements CustomPacketPayload {
-    public static final Type<UpdateMultiblockProjectorPayload> TYPE =
-        new Type<>(Industria.id("update_multiblock_projector"));
+    public static final Type<UpdateMultiblockProjectorPayload> TYPE = new Type<>(
+        Industria.id("update_multiblock_projector"));
     public static final StreamCodec<ByteBuf, UpdateMultiblockProjectorPayload> CODEC = StreamCodec.composite(
         BlockPos.STREAM_CODEC, UpdateMultiblockProjectorPayload::pos,
         ByteBufCodecs.optional(Identifier.STREAM_CODEC), UpdateMultiblockProjectorPayload::blueprint,

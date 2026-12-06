@@ -15,10 +15,7 @@ import org.joml.Quaterniond;
 import org.joml.Quaterniondc;
 import org.joml.Vector3d;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 public class ExtraCodecs {
     public static final Codec<Set<BlockPos>> BLOCK_POS_SET_CODEC = setOf(BlockPos.CODEC);
@@ -78,6 +75,9 @@ public class ExtraCodecs {
     public static final Codec<Vector3d> VECTOR_3D_CODEC = Codec.DOUBLE.listOf().xmap(
         list -> new Vector3d(list.get(0), list.get(1), list.get(2)),
         vec -> List.of(vec.x, vec.y, vec.z));
+    public static final MapCodec<OptionalDouble> OPTIONAL_DOUBLE_CODEC = Codec.DOUBLE.optionalFieldOf("value").xmap(
+        optional -> OptionalDouble.of(optional.orElse(Double.NaN)),
+        value -> value.isPresent() ? Optional.of(value.getAsDouble()) : Optional.empty());
 
     public static <T> Codec<Set<T>> setOf(Codec<T> codec) {
         return Codec.list(codec).xmap(Sets::newHashSet, Lists::newArrayList);

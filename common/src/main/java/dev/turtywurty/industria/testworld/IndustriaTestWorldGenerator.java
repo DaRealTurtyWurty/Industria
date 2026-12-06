@@ -114,6 +114,7 @@ public final class IndustriaTestWorldGenerator {
         BlastFurnaceTestWorld.place(context.at(16, 0, -10));
         SteamBoilerTestWorld.place(context.at(21, 0, -10));
         SteamGeneratorTestWorld.place(context.at(26, 0, -10));
+        ChemicalReactorTestWorld.place(context.at(32, 0, -10));
         WaterWheelTestWorld.place(context.at(7, 3, 7));
         WindMillTestWorld.place(context.at(17, 4, 7));
     }
@@ -159,7 +160,7 @@ public final class IndustriaTestWorldGenerator {
             chest -> chest.setItem(0, new ItemStack(Items.COAL, 8)));
     }
 
-    private static void placeConveyor(
+    static void placeConveyor(
         TestWorldContext context,
         int x,
         int y,

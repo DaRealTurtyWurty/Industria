@@ -470,6 +470,10 @@ public class ModBlocks {
         "projected_placeholder",
         ProjectedPlaceholderBlock::new, Blocks.STRUCTURE_VOID, BlockBehaviour.Properties::dynamicShape);
 
+    public static final RegistrationHandle<Block, ChemicalReactorBlock> CHEMICAL_REACTOR = registerWithItemCopy(
+        "chemical_reactor",
+        ChemicalReactorBlock::new, Blocks.IRON_BLOCK, BlockBehaviour.Properties::noOcclusion);
+
     public static <T extends Block> RegistrationHandle<Block, T> register(
         String name,
         Function<BlockBehaviour.Properties, T> constructor,

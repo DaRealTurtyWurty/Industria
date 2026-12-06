@@ -229,6 +229,10 @@ public class ModBlockEntityTypes {
         "projected_placeholder",
         ProjectedPlaceholderBlockEntity::new, builder -> builder.validBlock(ModBlocks.PROJECTED_PLACEHOLDER));
 
+    public static final RegistrationHandle<BlockEntityType<?>, BlockEntityType<ChemicalReactorBlockEntity>> CHEMICAL_REACTOR = register(
+        "chemical_reactor",
+        ChemicalReactorBlockEntity::new, builder -> builder.validBlock(ModBlocks.CHEMICAL_REACTOR));
+
     public static <T extends BlockEntity> RegistrationHandle<BlockEntityType<?>, BlockEntityType<T>> register(
         String name,
         BiFunction<BlockPos, BlockState, T> factory,

@@ -9,6 +9,8 @@ public class ModBlockEntityRenderers {
             BlastFurnaceBlockEntityRenderer::new);
         ClientRegistrations.registerBlockEntityRenderer(ModBlockEntityTypes.COKE_OVEN,
             CokeOvenBlockEntityRenderer::new);
+        ClientRegistrations.registerBlockEntityRenderer(ModBlockEntityTypes.CHEMICAL_REACTOR,
+            ChemicalReactorBlockEntityRenderer::new);
         ClientRegistrations.registerBlockEntityRenderer(ModBlockEntityTypes.STEAM_BOILER,
             SteamBoilerBlockEntityRenderer::new);
         ClientRegistrations.registerBlockEntityRenderer(ModBlockEntityTypes.STEAM_GENERATOR,

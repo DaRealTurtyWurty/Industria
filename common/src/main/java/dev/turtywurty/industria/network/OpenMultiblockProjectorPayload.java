@@ -11,8 +11,8 @@ import net.minecraft.resources.Identifier;
 import java.util.List;
 
 public record OpenMultiblockProjectorPayload(BlockPos pos, List<Identifier> blueprints) implements CustomPacketPayload {
-    public static final Type<OpenMultiblockProjectorPayload> TYPE =
-        new Type<>(Industria.id("open_multiblock_projector"));
+    public static final Type<OpenMultiblockProjectorPayload> TYPE = new Type<>(
+        Industria.id("open_multiblock_projector"));
     public static final StreamCodec<ByteBuf, OpenMultiblockProjectorPayload> CODEC = StreamCodec.composite(
         BlockPos.STREAM_CODEC, OpenMultiblockProjectorPayload::pos,
         Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()), OpenMultiblockProjectorPayload::blueprints,

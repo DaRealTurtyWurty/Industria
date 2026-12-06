@@ -122,6 +122,7 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
                     blueprintId.toString()));
                 return;
             }
+
             parts = projecting ? blueprint.assemblies().stream().map(MultiblockPart::new).toList() : List.of();
         }
 
@@ -135,12 +136,14 @@ public class MultiblockProjectorBlockEntity extends IndustriaBlockEntity {
         if (switching) {
             dropDepositedIngredients();
         }
+
         if (parts != this.multiblockParts) {
             this.multiblockParts.clear();
             this.multiblockParts.addAll(parts);
             MultiblockDefinition definition = MultiblockLib.DEFINITION_MANAGER.get(blueprintId);
             this.previewControllerId = definition == null ? blueprintId : definition.controllerBlockId();
         }
+
         this.blueprintId = blueprintId;
         this.offset = offset;
         this.projecting = projecting;

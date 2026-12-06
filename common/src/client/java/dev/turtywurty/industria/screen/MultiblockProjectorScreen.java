@@ -48,7 +48,8 @@ public class MultiblockProjectorScreen extends Screen {
         int top = (this.height - HEIGHT) / 2;
 
         if (this.blueprints.isEmpty()) {
-            addRenderableWidget(Button.builder(Component.translatable("gui.industria.projector.no_blueprints"), _ -> {})
+            addRenderableWidget(Button.builder(Component.translatable("gui.industria.projector.no_blueprints"), _ -> {
+            })
                 .bounds(left + 10, top + 10, WIDTH - 20, 20).build()).active = false;
         } else {
             Identifier selected = this.blueprintButton == null ? this.syncedBlueprint : this.blueprintButton.getValue();
@@ -57,7 +58,8 @@ public class MultiblockProjectorScreen extends Screen {
                 this.blueprints.contains(selected) ? selected : this.blueprints.getFirst())
                 .withValues(this.blueprints)
                 .withTooltip(id -> Tooltip.create(Component.literal(id.toString())))
-                .create(left + 10, top + 10, WIDTH - 20, 20, Component.translatable("gui.industria.projector.blueprint"),
+                .create(left + 10, top + 10, WIDTH - 20, 20,
+                    Component.translatable("gui.industria.projector.blueprint"),
                     (_, _) -> updateApplyButton()));
         }
 
@@ -129,21 +131,25 @@ public class MultiblockProjectorScreen extends Screen {
         Identifier blueprint = this.blockEntity.getBlueprintId();
         boolean projecting = this.blockEntity.isProjecting();
         Vec3i offset = this.blockEntity.getOffset();
-        if (blueprint.equals(this.syncedBlueprint) && projecting == this.syncedProjecting && offset.equals(this.syncedOffset))
+        if (blueprint.equals(this.syncedBlueprint) && projecting == this.syncedProjecting
+            && offset.equals(this.syncedOffset))
             return;
 
         if (this.blueprintButton != null && this.blueprintButton.getValue().equals(this.syncedBlueprint)
             && this.blueprints.contains(blueprint)) {
             this.blueprintButton.setValue(blueprint);
         }
+
         if (this.toggleButton.isToggled() == this.syncedProjecting) {
             this.toggleButton.setToggled(projecting);
         }
+
         if (!offset.equals(this.syncedOffset) && this.syncedOffset.equals(readOffset())) {
             this.offsetXField.setValue(Integer.toString(offset.getX()));
             this.offsetYField.setValue(Integer.toString(offset.getY()));
             this.offsetZField.setValue(Integer.toString(offset.getZ()));
         }
+
         this.syncedBlueprint = blueprint;
         this.syncedProjecting = projecting;
         this.syncedOffset = offset;

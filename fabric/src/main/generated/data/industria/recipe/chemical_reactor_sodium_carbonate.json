@@ -1,0 +1,48 @@
+{
+  "type": "industria:chemical_reactor",
+  "conditions": {
+    "agitation": {
+      "min": 5.0
+    },
+    "temperature": {
+      "max": 50.0,
+      "min": 40.0
+    }
+  },
+  "fluid_inputs": [],
+  "fluid_outputs": [
+    {
+      "amount": 27000,
+      "variant": {
+        "id": "minecraft:water"
+      }
+    }
+  ],
+  "gas_inputs": [
+    {
+      "amount": 27000,
+      "variant": {
+        "id": "industria:carbon_dioxide"
+      }
+    }
+  ],
+  "gas_outputs": [],
+  "item_inputs": [
+    {
+      "data": {
+        "count": 2
+      },
+      "ingredients": "industria:sodium_hydroxide"
+    }
+  ],
+  "item_outputs": [
+    {
+      "chance": 1.0,
+      "count": 1,
+      "item": "industria:sodium_carbonate"
+    }
+  ],
+  "processing_time": 200,
+  "slurry_inputs": [],
+  "slurry_outputs": []
+}

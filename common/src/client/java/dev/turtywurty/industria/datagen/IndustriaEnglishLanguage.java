@@ -409,7 +409,8 @@ public final class IndustriaEnglishLanguage {
         addText(translationBuilder, MultiblockProjectorBlockEntity.TITLE, "Multiblock Projector");
         translationBuilder.add("gui.industria.projector.blocked_offset", "The projection does not fit at this offset.");
         translationBuilder.add("gui.industria.projector.blueprint", "Blueprint");
-        translationBuilder.add("gui.industria.projector.missing_blueprint", "Blueprint %s is unavailable. Reopen the projector to refresh the list.");
+        translationBuilder.add("gui.industria.projector.missing_blueprint",
+            "Blueprint %s is unavailable. Reopen the projector to refresh the list.");
         translationBuilder.add("gui.industria.projector.no_blueprints", "No construction blueprints");
 
         // Smeltery
@@ -476,6 +477,29 @@ public final class IndustriaEnglishLanguage {
         translationBuilder.add(ModBlocks.GEARBOX.get(), "Gearbox");
         translationBuilder.add(ModBlocks.WIND_MILL.get(), "Wind Mill");
         translationBuilder.add(ModItems.WIND_MILL_SAIL.get(), "Wind Mill Sail");
+
+        translationBuilder.add(ModBlocks.CHEMICAL_REACTOR.get(), "Chemical Reactor");
+        addText(translationBuilder, ChemicalReactorBlockEntity.TITLE, "Chemical Reactor");
+        translationBuilder.add("container.industria.chemical_reactor.automatic", "Auto heat");
+        translationBuilder.add("container.industria.chemical_reactor.condensate", "Condensate");
+        translationBuilder.add("container.industria.chemical_reactor.discharging", "Discharging");
+        translationBuilder.add("container.industria.chemical_reactor.fluid_1", "Process fluid 1");
+        translationBuilder.add("container.industria.chemical_reactor.fluid_2", "Process fluid 2");
+        translationBuilder.add("container.industria.chemical_reactor.gas_1", "Process gas 1");
+        translationBuilder.add("container.industria.chemical_reactor.gas_2", "Process gas 2");
+        translationBuilder.add("container.industria.chemical_reactor.idle", "Idle");
+        translationBuilder.add("container.industria.chemical_reactor.inputs", "Inputs");
+        translationBuilder.add("container.industria.chemical_reactor.manual", "Manual heat");
+        translationBuilder.add("container.industria.chemical_reactor.outputs", "Outputs");
+        translationBuilder.add("container.industria.chemical_reactor.pause", "Pause");
+        translationBuilder.add("container.industria.chemical_reactor.preparing", "Preparing");
+        translationBuilder.add("container.industria.chemical_reactor.reacting", "Reacting");
+        translationBuilder.add("container.industria.chemical_reactor.resume", "Resume");
+        translationBuilder.add("container.industria.chemical_reactor.rpm", "%s RPM");
+        translationBuilder.add("container.industria.chemical_reactor.slurry", "Process slurry");
+        translationBuilder.add("container.industria.chemical_reactor.steam", "Heating steam");
+        translationBuilder.add("container.industria.chemical_reactor.temperature", "%s °C → %s °C");
+        translationBuilder.add("container.industria.chemical_reactor.unformed", "Unassembled");
 
         // Coke Oven
         translationBuilder.add(ModBlocks.COKE_OVEN.get(), "Coke Oven");

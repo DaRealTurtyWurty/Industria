@@ -46,6 +46,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.joml.Vector3f;
 
 public class MultiblockProjectorBlockEntityRenderer extends
     IndustriaBlockEntityRenderer<MultiblockProjectorBlockEntity, MultiblockProjectorBlockEntityRenderer.MultiblockProjectorState> {
@@ -173,13 +174,15 @@ public class MultiblockProjectorBlockEntityRenderer extends
         var lookup = new BlockEntityRenderState();
         lookup.blockEntityType = state.previewType;
         BlockEntityRenderer<?, ?> renderer = state.previewType == null
-            ? null : context.blockEntityRenderDispatcher().getRenderer(lookup);
+            ? null
+            : context.blockEntityRenderDispatcher().getRenderer(lookup);
         if (!(renderer instanceof MachinePreviewRenderer<?> preview)) {
             for (ProjectedPart part : state.parts) {
                 int color = part.isFilled() ? 0xFFA6F19B : part.color();
                 queue.submitCustomGeometry(matrices, RenderTypes.lines(),
                     (pose, vertices) -> part.boxes().forEach(box -> drawBox(pose, vertices, box, color)));
             }
+
             return;
         }
 
@@ -211,7 +214,9 @@ public class MultiblockProjectorBlockEntityRenderer extends
         for (int i = 0; i < corners.length; i++) {
             corners[i] = box.corner(i);
         }
+
         // Each bit in the corner index selects a side along one of the box's axes.
+
         for (int i = 0; i < corners.length; i++) {
             for (int axis = 1; axis <= 4; axis <<= 1) {
                 if ((i & axis) != 0)
@@ -219,7 +224,7 @@ public class MultiblockProjectorBlockEntityRenderer extends
 
                 Vec3 start = corners[i];
                 Vec3 end = corners[i | axis];
-                var normal = end.subtract(start).normalize().toVector3f();
+                Vector3f normal = end.subtract(start).normalize().toVector3f();
                 vertices.addVertex(pose, start.toVector3f()).setColor(color).setNormal(pose, normal).setLineWidth(2);
                 vertices.addVertex(pose, end.toVector3f()).setColor(color).setNormal(pose, normal).setLineWidth(2);
             }

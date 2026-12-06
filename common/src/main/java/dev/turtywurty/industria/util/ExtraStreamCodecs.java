@@ -29,6 +29,9 @@ public class ExtraStreamCodecs {
     public static final StreamCodec<ByteBuf, Vector3d> VECTOR_3D_STREAM_CODEC = ByteBufCodecs
         .fromCodec(ExtraCodecs.VECTOR_3D_CODEC);
 
+    public static final StreamCodec<ByteBuf, OptionalDouble> OPTIONAL_DOUBLE_STREAM_CODEC = ByteBufCodecs
+        .fromCodec(ExtraCodecs.OPTIONAL_DOUBLE_CODEC.codec());
+
     public static <B extends ByteBuf, V> StreamCodec<B, Set<V>> setOf(StreamCodec<? super B, V> codec) {
         return ByteBufCodecs.collection(HashSet::new, codec);
     }

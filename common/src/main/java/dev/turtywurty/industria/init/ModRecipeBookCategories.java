@@ -36,6 +36,8 @@ public class ModRecipeBookCategories {
     public static final RegistrationHandle<RecipeBookCategory, RecipeBookCategory> COKE_OVEN = register("coke_oven");
     public static final RegistrationHandle<RecipeBookCategory, RecipeBookCategory> BLAST_FURNACE = register(
         "blast_furnace");
+    public static final RegistrationHandle<RecipeBookCategory, RecipeBookCategory> CHEMICAL_REACTOR = register(
+        "chemical_reactor");
 
     public static RegistrationHandle<RecipeBookCategory, RecipeBookCategory> register(String name) {
         return REGISTRIES.registerRecipeBookCategory(Industria.id(name), RecipeBookCategory::new);
