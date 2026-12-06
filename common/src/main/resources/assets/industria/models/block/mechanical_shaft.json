@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "surface": "industria:block/mechanical_shaft",
+    "particle": "industria:block/mechanical_shaft_particle"
+  },
+  "elements": [
+    {
+      "from": [0, 6, 6],
+      "to": [16, 10, 10],
+      "rotation": {"origin": [8, 8, 8], "y": -90},
+      "faces": {
+        "north": {"uv": [1, 1, 5, 2], "texture": "#surface"},
+        "east": {"uv": [0, 1, 1, 2], "texture": "#surface"},
+        "south": {"uv": [6, 1, 10, 2], "texture": "#surface"},
+        "west": {"uv": [5, 1, 6, 2], "texture": "#surface"},
+        "up": {"uv": [5, 1, 1, 0], "texture": "#surface"},
+        "down": {"uv": [9, 0, 5, 1], "texture": "#surface"}
+      }
+    }
+  ]
+}

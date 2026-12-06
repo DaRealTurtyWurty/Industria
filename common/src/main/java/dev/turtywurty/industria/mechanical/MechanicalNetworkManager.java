@@ -21,7 +21,7 @@ public final class MechanicalNetworkManager {
     private final Map<BlockPos, MechanicalNetwork> networksByPos = new HashMap<>();
     private final Set<MechanicalNetwork> networks = new LinkedHashSet<>();
     private final Set<BlockPos> dirtyPositions = new HashSet<>();
-    private final ShaftRotationSync rotationSync = new ShaftRotationSync();
+    private final MechanicalShaftRotationSync rotationSync = new MechanicalShaftRotationSync();
 
     private final Set<Long> unloadingChunks = new HashSet<>();
 

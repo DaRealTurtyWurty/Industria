@@ -116,14 +116,15 @@ public final class ChemicalReactorTestWorld {
         BlockPos shaft = controllerPos.relative(front);
         BlockPos gearbox = shaft;
         if (!level.getBlockState(gearbox).is(ModBlocks.GEARBOX.get())) {
-            level.setBlockAndUpdate(shaft, ModBlocks.SHAFT.get().defaultBlockState()
+            level.setBlockAndUpdate(shaft, ModBlocks.MECHANICAL_SHAFT.get().defaultBlockState()
                 .setValue(BlockStateProperties.AXIS, front.getAxis()));
             gearbox = shaft.relative(front);
         }
+
         level.setBlockAndUpdate(gearbox.below(), Blocks.STONE_BRICKS.defaultBlockState());
         level.setBlockAndUpdate(gearbox, ModBlocks.GEARBOX.get().defaultBlockState()
             .setValue(GearboxBlock.INPUT, Direction.UP).setValue(GearboxBlock.OUTPUT, front.getOpposite()));
-        level.setBlockAndUpdate(gearbox.above(), ModBlocks.SHAFT.get().defaultBlockState()
+        level.setBlockAndUpdate(gearbox.above(), ModBlocks.MECHANICAL_SHAFT.get().defaultBlockState()
             .setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
         level.setBlockAndUpdate(gearbox.above(2), ModBlocks.GEARBOX.get().defaultBlockState()
             .setValue(GearboxBlock.INPUT, front).setValue(GearboxBlock.OUTPUT, Direction.DOWN));

@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "surface": "industria:block/gearbox",
+    "particle": "industria:block/gearbox_particle"
+  },
+  "elements": [
+    {
+      "from": [6, 6, 0],
+      "to": [10, 10, 1],
+      "faces": {
+        "north": {"uv": [0.125, 0.125, 0.625, 0.625], "texture": "#surface"},
+        "east": {"uv": [0, 0.125, 0.125, 0.625], "texture": "#surface"},
+        "south": {"uv": [0.75, 0.125, 1.25, 0.625], "texture": "#surface"},
+        "west": {"uv": [0.625, 0.125, 0.75, 0.625], "texture": "#surface"},
+        "up": {"uv": [0.625, 0.125, 0.125, 0], "texture": "#surface"},
+        "down": {"uv": [1.125, 0, 0.625, 0.125], "texture": "#surface"}
+      }
+    },
+    {
+      "from": [4, 4, 1],
+      "to": [12, 12, 2],
+      "faces": {
+        "north": {"uv": [0.125, 1, 1.125, 2], "texture": "#surface"},
+        "east": {"uv": [0, 1, 0.125, 2], "texture": "#surface"},
+        "south": {"uv": [1.25, 1, 2.25, 2], "texture": "#surface"},
+        "west": {"uv": [1.125, 1, 1.25, 2], "texture": "#surface"},
+        "up": {"uv": [1.125, 1, 0.125, 0.875], "texture": "#surface"},
+        "down": {"uv": [2.125, 0.875, 1.125, 1], "texture": "#surface"}
+      }
+    }
+  ]
+}

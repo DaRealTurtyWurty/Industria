@@ -46,12 +46,12 @@ public final class WaterWheelTestWorld {
 
         // The gearbox turns the wheel's southbound shaft east toward the dynamo.
 
-        context.setBlock(0, 0, 1, ModBlocks.SHAFT.get().defaultBlockState()
+        context.setBlock(0, 0, 1, ModBlocks.MECHANICAL_SHAFT.get().defaultBlockState()
             .setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
         context.setBlock(0, 0, 2, ModBlocks.GEARBOX.get().defaultBlockState()
             .setValue(GearboxBlock.INPUT, Direction.NORTH)
             .setValue(GearboxBlock.OUTPUT, Direction.EAST));
-        context.setBlock(1, 0, 2, ModBlocks.SHAFT.get().defaultBlockState()
+        context.setBlock(1, 0, 2, ModBlocks.MECHANICAL_SHAFT.get().defaultBlockState()
             .setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         context.setBlock(2, 0, 2, ModBlocks.KINETIC_DYNAMO.get().defaultBlockState()
             .setValue(BlockStateProperties.FACING, Direction.EAST));

@@ -8,11 +8,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "industria:shaft"
+          "name": "industria:mechanical_shaft"
         }
       ],
       "rolls": 1
     }
   ],
-  "random_sequence": "industria:blocks/shaft"
+  "random_sequence": "industria:blocks/mechanical_shaft"
 }

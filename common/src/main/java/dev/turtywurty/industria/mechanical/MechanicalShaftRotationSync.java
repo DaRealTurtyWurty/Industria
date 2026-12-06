@@ -1,8 +1,8 @@
 package dev.turtywurty.industria.mechanical;
 
-import dev.turtywurty.industria.block.ShaftBlock;
-import dev.turtywurty.industria.network.mechanical.ShaftChunkPayload;
-import dev.turtywurty.industria.network.mechanical.ShaftRotationPayload;
+import dev.turtywurty.industria.block.MechanicalShaftBlock;
+import dev.turtywurty.industria.network.mechanical.MechanicalShaftChunkPayload;
+import dev.turtywurty.industria.network.mechanical.MechanicalShaftRotationPayload;
 import dev.turtywurty.turtymultiloader.network.NetworkService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -15,19 +15,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public final class ShaftRotationSync {
+public final class MechanicalShaftRotationSync {
     private static final double RPM_UPDATE_THRESHOLD = 0.01;
     private static final int ROTATION_SYNC_INTERVAL = 10;
 
     private Map<ChunkPos, Map<MechanicalNetwork, Set<BlockPos>>> shaftsByChunk = Map.of();
     private final Map<MechanicalNetwork, Set<ChunkPos>> shaftChunksByNetwork = new HashMap<>();
-    private final Map<MechanicalNetwork, ShaftRotation> lastBroadcast = new HashMap<>();
+    private final Map<MechanicalNetwork, MechanicalShaftRotation> lastBroadcast = new HashMap<>();
 
     public void updateTopology(ServerLevel level, Map<BlockPos, MechanicalNetwork> networksByPos) {
         Map<ChunkPos, Map<MechanicalNetwork, Set<BlockPos>>> newShaftsByChunk = new HashMap<>();
         shaftChunksByNetwork.clear();
         networksByPos.forEach((pos, network) -> {
-            if (level.getBlockState(pos).getBlock() instanceof ShaftBlock) {
+            if (level.getBlockState(pos).getBlock() instanceof MechanicalShaftBlock) {
                 ChunkPos chunk = ChunkPos.containing(pos);
                 newShaftsByChunk.computeIfAbsent(chunk, _ -> new HashMap<>())
                     .computeIfAbsent(network, _ -> new HashSet<>()).add(pos);
@@ -43,7 +43,7 @@ public final class ShaftRotationSync {
             if (!previous.equals(current)) {
                 List<ServerPlayer> players = level.getChunkSource().chunkMap.getPlayers(chunk, false);
                 if (!players.isEmpty()) {
-                    ShaftChunkPayload payload = chunkPayload(level, chunk, current);
+                    MechanicalShaftChunkPayload payload = chunkPayload(level, chunk, current);
                     players.forEach(player -> NetworkService.get().sendToPlayer(player, payload));
                 }
             }
@@ -68,8 +68,8 @@ public final class ShaftRotationSync {
             return;
 
         shaftChunksByNetwork.forEach((network, chunks) -> {
-            ShaftRotation rotation = network.getRotationSnapshot();
-            ShaftRotation previous = lastBroadcast.get(network);
+            MechanicalShaftRotation rotation = network.getRotationSnapshot();
+            MechanicalShaftRotation previous = lastBroadcast.get(network);
             if (!shouldBroadcast(previous, rotation))
                 return;
 
@@ -79,7 +79,7 @@ public final class ShaftRotationSync {
             }
 
             if (!players.isEmpty()) {
-                var payload = new ShaftRotationPayload(level.dimension(), network.getId(), rotation);
+                var payload = new MechanicalShaftRotationPayload(level.dimension(), network.getId(), rotation);
                 players.forEach(player -> NetworkService.get().sendToPlayer(player, payload));
             }
 
@@ -87,22 +87,22 @@ public final class ShaftRotationSync {
         });
     }
 
-    private static boolean shouldBroadcast(ShaftRotation previous, ShaftRotation current) {
+    private static boolean shouldBroadcast(MechanicalShaftRotation previous, MechanicalShaftRotation current) {
         return Math.signum(previous.rpm()) != Math.signum(current.rpm())
             || Math.abs(previous.rpm() - current.rpm()) >= RPM_UPDATE_THRESHOLD
             || (current.rpm() != 0.0 && current.gameTick() - previous.gameTick() >= ROTATION_SYNC_INTERVAL);
     }
 
-    private static ShaftChunkPayload chunkPayload(
+    private static MechanicalShaftChunkPayload chunkPayload(
         ServerLevel level,
         ChunkPos chunk,
         Map<MechanicalNetwork, Set<BlockPos>> shafts
     ) {
-        List<ShaftChunkPayload.NetworkShafts> networks = shafts.entrySet().stream().map(entry -> {
+        List<MechanicalShaftChunkPayload.NetworkEntry> networks = shafts.entrySet().stream().map(entry -> {
             MechanicalNetwork network = entry.getKey();
-            return new ShaftChunkPayload.NetworkShafts(
+            return new MechanicalShaftChunkPayload.NetworkEntry(
                 network.getId(), network.getRotationSnapshot(), List.copyOf(entry.getValue()));
         }).toList();
-        return new ShaftChunkPayload(level.dimension(), chunk, networks);
+        return new MechanicalShaftChunkPayload(level.dimension(), chunk, networks);
     }
 }

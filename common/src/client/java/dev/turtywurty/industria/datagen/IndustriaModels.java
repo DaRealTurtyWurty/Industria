@@ -33,7 +33,9 @@ import net.minecraft.client.data.models.blockstates.*;
 import net.minecraft.client.data.models.model.*;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher;
 import net.minecraft.client.renderer.block.dispatch.Variant;
+import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.BlockMath;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -53,8 +55,7 @@ import static net.minecraft.client.data.models.model.TexturedModel.createDefault
 
 public final class IndustriaModels {
     private static final Identifier GEARBOX_HOUSING = Industria.id("block/gearbox");
-    private static final Identifier GEARBOX_INPUT = Industria.id("block/gearbox_input");
-    private static final Identifier GEARBOX_OUTPUT = Industria.id("block/gearbox_output");
+    private static final Identifier GEARBOX_SOCKET = Industria.id("block/gearbox_socket");
     private static final TextureSlot ORE_KEY = TextureSlot.create("ore");
     private static final TextureSlot BASE_KEY = TextureSlot.create("base");
     private static final ModelTemplate ORE_MODEL = block("ore", ORE_KEY, BASE_KEY);
@@ -778,7 +779,7 @@ public final class IndustriaModels {
         blockStateModelGenerator.createNonTemplateHorizontalBlock(ModBlocks.MOLDING_TABLE.get());
         blockStateModelGenerator.createNonTemplateHorizontalBlock(ModBlocks.TAPPING_OUTLET.get());
 
-        registerShaftModel(blockStateModelGenerator, ModBlocks.SHAFT.get());
+        registerMechanicalShaftModel(blockStateModelGenerator, ModBlocks.MECHANICAL_SHAFT.get());
 
         registerGearboxModel(blockStateModelGenerator, ModBlocks.GEARBOX.get());
     }
@@ -975,19 +976,34 @@ public final class IndustriaModels {
         };
     }
 
-    private static void registerShaftModel(BlockModelGenerators generator, Block block) {
+    private static void registerMechanicalShaftModel(BlockModelGenerators generator, Block block) {
         Identifier particles = ModelTemplates.PARTICLE_ONLY.createWithSuffix(
-            block, "_particles", TextureMapping.particle(Blocks.ANVIL), generator.modelOutput);
+            block, "_particles", TextureMapping.particle(TextureMapping.getBlockTexture(block, "_particle")),
+            generator.modelOutput);
 
         generator.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(
             block, BlockModelGenerators.plainVariant(particles)));
 
-        generator.registerSimpleItemModel(block, Industria.id("block/shaft"));
+        generator.registerSimpleItemModel(block, ModelLocationUtils.getModelLocation(block));
     }
 
     private static void registerGearboxModel(BlockModelGenerators generator, Block block) {
-        MultiPartGenerator multipart = MultiPartGenerator.multiPart(block)
-            .with(BlockModelGenerators.plainVariant(GEARBOX_HOUSING));
+        MultiPartGenerator multipart = MultiPartGenerator.multiPart(block);
+        for (Direction.Axis input : Direction.Axis.values()) {
+            for (Direction.Axis output : Direction.Axis.values()) {
+                var housing = Variant.SimpleModelState.DEFAULT;
+                if (input != output && (input.isVertical() || output.isVertical())) {
+                    housing = input == Direction.Axis.X || output == Direction.Axis.X
+                        ? housing.withX(Quadrant.R90)
+                        : housing.withZ(Quadrant.R90);
+                }
+
+                multipart.with(new ConditionBuilder()
+                    .term(GearboxBlock.INPUT, input.getPositive(), input.getNegative())
+                    .term(GearboxBlock.OUTPUT, output.getPositive(), output.getNegative()),
+                    createWeightedVariant(GEARBOX_HOUSING, housing));
+            }
+        }
 
         for (Direction face : Direction.values()) {
             List<Direction> perpendicular = Arrays.stream(Direction.values())
@@ -996,35 +1012,37 @@ public final class IndustriaModels {
             Direction first = perpendicular.getFirst();
             Direction[] others = perpendicular.subList(1, perpendicular.size()).toArray(Direction[]::new);
 
-            Variant.SimpleModelState inputRotation = switch (face) {
+            Variant.SimpleModelState socketRotation = switch (face) {
                 case UP -> Variant.SimpleModelState.DEFAULT.withX(Quadrant.R270);
                 case DOWN -> Variant.SimpleModelState.DEFAULT.withX(Quadrant.R90);
                 default -> rotationFor(face);
             };
 
-            Variant.SimpleModelState outputRotation = switch (face) {
-                case UP -> Variant.SimpleModelState.DEFAULT.withZ(Quadrant.R270);
-                case DOWN -> Variant.SimpleModelState.DEFAULT.withZ(Quadrant.R90);
-                default -> rotationFor(face.getCounterClockWise());
-            };
-
+            MultiVariant socket = createWeightedVariant(GEARBOX_SOCKET, socketRotation);
             multipart.with(new ConditionBuilder()
                 .term(GearboxBlock.INPUT, face)
-                .term(GearboxBlock.OUTPUT, first, others), createWeightedVariant(GEARBOX_INPUT, inputRotation));
+                .term(GearboxBlock.OUTPUT, first, others), socket);
             multipart.with(new ConditionBuilder()
                 .term(GearboxBlock.OUTPUT, face)
-                .term(GearboxBlock.INPUT, first, others), createWeightedVariant(GEARBOX_OUTPUT, outputRotation));
+                .term(GearboxBlock.INPUT, first, others), socket);
         }
 
         generator.blockStateOutput.accept(multipart);
+    }
+
+    private static ItemModel.Unbaked gearboxItemSocket(Direction face) {
+        return ItemModelUtils.plainModel(GEARBOX_SOCKET,
+            BlockMath.blockCenterToCorner(rotationFor(face).asModelState().transformation()));
     }
 
     public void generateItemModels(ItemModelGenerators itemModelGenerator) {
         itemModelGenerator.itemModelOutput.accept(ModBlocks.GEARBOX.get().asItem(),
             ItemModelUtils.composite(
                 ItemModelUtils.plainModel(GEARBOX_HOUSING),
-                ItemModelUtils.plainModel(GEARBOX_INPUT),
-                ItemModelUtils.plainModel(GEARBOX_OUTPUT)));
+                ItemModelUtils.plainModel(GEARBOX_SOCKET),
+                gearboxItemSocket(Direction.EAST),
+                gearboxItemSocket(Direction.SOUTH),
+                gearboxItemSocket(Direction.WEST)));
         itemModelGenerator.itemModelOutput.accept(ModBlocks.WATER_WHEEL.get().asItem(),
             ItemModelUtils.specialModel(Industria.id("item/water_wheel"),
                 new IndustriaBlockEntityItemRenderer.Unbaked(WaterWheelModel.LAYER_LOCATION,
@@ -1044,6 +1062,8 @@ public final class IndustriaModels {
             ItemModelUtils.plainModel(BuiltinEntityModelBuilder.getItemModelLocation(ModItems.SEISMIC_SCANNER.get())));
         itemModelGenerator.itemModelOutput.accept(ModItems.MULTIBLOCK_EXPORTER.get(),
             ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(ModItems.MULTIBLOCK_EXPORTER.get())));
+        itemModelGenerator.itemModelOutput.accept(ModItems.ELECTRIC_MOTOR.get(),
+            ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(ModItems.ELECTRIC_MOTOR.get())));
         itemModelGenerator.itemModelOutput.accept(ModItems.EMPTY_MOB_JAR.get(),
             ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(ModItems.EMPTY_MOB_JAR.get())));
         itemModelGenerator.itemModelOutput.accept(ModBlocks.WELLHEAD.get().asItem(),
@@ -1236,6 +1256,7 @@ public final class IndustriaModels {
             ModItems.SIMPLE_DRILL_HEAD.get(),
             ModItems.BLOCK_BUILDER_DRILL_HEAD.get(),
             ModItems.MULTIBLOCK_EXPORTER.get(),
+            ModItems.ELECTRIC_MOTOR.get(),
             ModItems.EMPTY_MOB_JAR.get(),
             ModItems.WIND_MILL_SAIL.get(),
             ModWoodSets.RUBBER.boatItem().get(),
@@ -1280,7 +1301,7 @@ public final class IndustriaModels {
             ModBlocks.WIND_TURBINE.get().asItem(),
             ModBlocks.WIND_MILL.get().asItem(),
             ModBlocks.WATER_WHEEL.get().asItem(),
-            ModBlocks.SHAFT.get().asItem(),
+            ModBlocks.MECHANICAL_SHAFT.get().asItem(),
             ModBlocks.GEARBOX.get().asItem(),
             ModBlocks.SMELTERY_GLASS.get().asItem(),
             ModBlocks.FIREBRICK.get().asItem(),

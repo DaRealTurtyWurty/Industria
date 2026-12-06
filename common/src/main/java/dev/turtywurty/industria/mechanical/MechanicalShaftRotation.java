@@ -4,12 +4,12 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-public record ShaftRotation(double angleRadians, double rpm, long gameTick) {
-    public static final StreamCodec<ByteBuf, ShaftRotation> STREAM_CODEC = StreamCodec.composite(
-        ByteBufCodecs.DOUBLE, ShaftRotation::angleRadians,
-        ByteBufCodecs.DOUBLE, ShaftRotation::rpm,
-        ByteBufCodecs.VAR_LONG, ShaftRotation::gameTick,
-        ShaftRotation::new);
+public record MechanicalShaftRotation(double angleRadians, double rpm, long gameTick) {
+    public static final StreamCodec<ByteBuf, MechanicalShaftRotation> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.DOUBLE, MechanicalShaftRotation::angleRadians,
+        ByteBufCodecs.DOUBLE, MechanicalShaftRotation::rpm,
+        ByteBufCodecs.VAR_LONG, MechanicalShaftRotation::gameTick,
+        MechanicalShaftRotation::new);
 
     public float angleAt(long clientGameTick, float partialTick) {
         double elapsedTicks = Math.max(0.0, clientGameTick - gameTick + partialTick);

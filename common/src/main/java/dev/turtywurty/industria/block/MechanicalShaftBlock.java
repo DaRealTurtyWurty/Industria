@@ -14,7 +14,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Set;
 
-public class ShaftBlock extends RotatedPillarBlock implements MechanicalNode {
+public class MechanicalShaftBlock extends RotatedPillarBlock implements MechanicalNode {
     private static final VoxelShape X_SHAPE = box(0, 6, 6, 16, 10, 10);
     private static final VoxelShape Y_SHAPE = box(6, 0, 6, 10, 16, 10);
     private static final VoxelShape Z_SHAPE = box(6, 6, 0, 10, 10, 16);
@@ -23,7 +23,7 @@ public class ShaftBlock extends RotatedPillarBlock implements MechanicalNode {
     private static final Set<Direction> Y_PORTS = Set.of(Direction.UP, Direction.DOWN);
     private static final Set<Direction> Z_PORTS = Set.of(Direction.NORTH, Direction.SOUTH);
 
-    public ShaftBlock(Properties properties) {
+    public MechanicalShaftBlock(Properties properties) {
         super(properties);
     }
 

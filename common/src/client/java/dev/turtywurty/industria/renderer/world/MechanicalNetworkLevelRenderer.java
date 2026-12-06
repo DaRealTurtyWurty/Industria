@@ -2,10 +2,10 @@ package dev.turtywurty.industria.renderer.world;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import dev.turtywurty.industria.data.ClientShaftRotations;
+import dev.turtywurty.industria.data.ClientMechanicalShaftRotations;
 import dev.turtywurty.industria.init.ModBlocks;
 import dev.turtywurty.industria.init.ModModels;
-import dev.turtywurty.industria.mechanical.ShaftRotation;
+import dev.turtywurty.industria.mechanical.MechanicalShaftRotation;
 import dev.turtywurty.turtymultiloader.event.client.LevelRenderContext;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
@@ -34,11 +34,11 @@ public class MechanicalNetworkLevelRenderer implements IndustriaLevelRenderer {
         if (level == null)
             return;
 
-        Map<ChunkPos, Map<BlockPos, Long>> chunks = ClientShaftRotations.getShaftChunks(level);
+        Map<ChunkPos, Map<BlockPos, Long>> chunks = ClientMechanicalShaftRotations.getMechanicalShaftChunks(level);
         if (chunks.isEmpty())
             return;
 
-        BlockStateModel model = ModModels.SHAFT_MODEL.get(context.client().getModelManager());
+        BlockStateModel model = ModModels.MECHANICAL_SHAFT_MODEL.get(context.client().getModelManager());
         if (model == null)
             return;
 
@@ -55,11 +55,11 @@ public class MechanicalNetworkLevelRenderer implements IndustriaLevelRenderer {
             for (Map.Entry<BlockPos, Long> shaft : chunk.getValue().entrySet()) {
                 BlockPos pos = shaft.getKey();
                 BlockState state = level.getBlockState(pos);
-                if (!state.is(ModBlocks.SHAFT.get()))
+                if (!state.is(ModBlocks.MECHANICAL_SHAFT.get()))
                     continue;
 
                 float angle = angles.computeIfAbsent(shaft.getValue(), networkId -> {
-                    ShaftRotation rotation = ClientShaftRotations.getRotation(level, networkId);
+                    MechanicalShaftRotation rotation = ClientMechanicalShaftRotations.getRotation(level, networkId);
                     return rotation == null ? 0f : rotation.angleAt(gameTick, partialTick);
                 });
 
@@ -69,11 +69,11 @@ public class MechanicalNetworkLevelRenderer implements IndustriaLevelRenderer {
                 poseStack.pushPose();
                 poseStack.translate(center.x, center.y, center.z);
                 switch (axis) {
-                    case X -> poseStack.rotate(Axis.ZP.rotationDegrees(-90f));
-                    case Z -> poseStack.rotate(Axis.XP.rotationDegrees(90f));
+                    case X -> poseStack.rotate(Axis.YP.rotationDegrees(90f));
+                    case Y -> poseStack.rotate(Axis.XP.rotationDegrees(-90f));
                 }
 
-                poseStack.rotate(Axis.YP.rotation(angle));
+                poseStack.rotate(Axis.ZP.rotation(angle));
                 poseStack.translate(-0.5, -0.5, -0.5);
 
                 context.submitNodeCollector().submitBlockModel(

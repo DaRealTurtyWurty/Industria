@@ -1,8 +1,8 @@
 package dev.turtywurty.industria.data;
 
-import dev.turtywurty.industria.mechanical.ShaftRotation;
-import dev.turtywurty.industria.network.mechanical.ShaftChunkPayload;
-import dev.turtywurty.industria.network.mechanical.ShaftRotationPayload;
+import dev.turtywurty.industria.mechanical.MechanicalShaftRotation;
+import dev.turtywurty.industria.network.mechanical.MechanicalShaftChunkPayload;
+import dev.turtywurty.industria.network.mechanical.MechanicalShaftRotationPayload;
 import dev.turtywurty.turtymultiloader.event.client.ClientEvents;
 import dev.turtywurty.turtymultiloader.network.NetworkService;
 import dev.turtywurty.turtymultiloader.network.PayloadPhase;
@@ -17,21 +17,21 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 
-public final class ClientShaftRotations {
+public final class ClientMechanicalShaftRotations {
     private static final Map<ChunkPos, Map<BlockPos, Long>> SHAFTS_BY_CHUNK = new HashMap<>();
     private static final Map<ChunkPos, Map<BlockPos, Long>> SHAFT_CHUNKS_VIEW = Collections
         .unmodifiableMap(SHAFTS_BY_CHUNK);
     private static final Map<Long, TrackedRotation> ROTATIONS = new HashMap<>();
     private static @Nullable ClientLevel trackedLevel;
 
-    private ClientShaftRotations() {
+    private ClientMechanicalShaftRotations() {
     }
 
     public static void init() {
         NetworkService network = NetworkService.get();
-        network.registerClientHandler(PayloadPhase.PLAY, ShaftChunkPayload.ID,
+        network.registerClientHandler(PayloadPhase.PLAY, MechanicalShaftChunkPayload.ID,
             (payload, context) -> context.enqueueWork(() -> applyChunk(payload)));
-        network.registerClientHandler(PayloadPhase.PLAY, ShaftRotationPayload.ID,
+        network.registerClientHandler(PayloadPhase.PLAY, MechanicalShaftRotationPayload.ID,
             (payload, context) -> context.enqueueWork(() -> applyRotation(payload)));
         ClientEvents.onLevelLeave(level -> {
             if (trackedLevel == level) {
@@ -43,14 +43,14 @@ public final class ClientShaftRotations {
     }
 
     public static Map<BlockPos, Long> getShafts(ClientLevel level, ChunkPos chunk) {
-        return getShaftChunks(level).getOrDefault(chunk, Map.of());
+        return getMechanicalShaftChunks(level).getOrDefault(chunk, Map.of());
     }
 
-    public static Map<ChunkPos, Map<BlockPos, Long>> getShaftChunks(ClientLevel level) {
+    public static Map<ChunkPos, Map<BlockPos, Long>> getMechanicalShaftChunks(ClientLevel level) {
         return trackedLevel == level ? SHAFT_CHUNKS_VIEW : Map.of();
     }
 
-    public static @Nullable ShaftRotation getRotation(ClientLevel level, long networkId) {
+    public static @Nullable MechanicalShaftRotation getRotation(ClientLevel level, long networkId) {
         TrackedRotation tracked = trackedLevel == level ? ROTATIONS.get(networkId) : null;
         return tracked == null ? null : tracked.rotation;
     }
@@ -70,7 +70,7 @@ public final class ClientShaftRotations {
         }
     }
 
-    private static void applyChunk(ShaftChunkPayload payload) {
+    private static void applyChunk(MechanicalShaftChunkPayload payload) {
         ClientLevel level = Minecraft.getInstance().level;
         ChunkPos chunk = payload.chunk();
         if (level == null || !level.dimension().equals(payload.level()) || !level.hasChunk(chunk.x(), chunk.z()))
@@ -86,7 +86,7 @@ public final class ClientShaftRotations {
             return;
 
         Map<BlockPos, Long> shafts = new HashMap<>();
-        for (ShaftChunkPayload.NetworkShafts network : payload.networks()) {
+        for (MechanicalShaftChunkPayload.NetworkEntry network : payload.networks()) {
             long networkId = network.networkId();
             TrackedRotation tracked = ROTATIONS.computeIfAbsent(networkId,
                 _ -> new TrackedRotation(network.rotation()));
@@ -100,7 +100,7 @@ public final class ClientShaftRotations {
         SHAFTS_BY_CHUNK.put(chunk, Map.copyOf(shafts));
     }
 
-    private static void applyRotation(ShaftRotationPayload payload) {
+    private static void applyRotation(MechanicalShaftRotationPayload payload) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || trackedLevel != level || !level.dimension().equals(payload.level()))
             return;
@@ -118,14 +118,14 @@ public final class ClientShaftRotations {
     }
 
     private static final class TrackedRotation {
-        private ShaftRotation rotation;
+        private MechanicalShaftRotation rotation;
         private int chunkCount;
 
-        private TrackedRotation(ShaftRotation rotation) {
+        private TrackedRotation(MechanicalShaftRotation rotation) {
             this.rotation = rotation;
         }
 
-        private void update(ShaftRotation rotation) {
+        private void update(MechanicalShaftRotation rotation) {
             if (rotation.gameTick() >= this.rotation.gameTick()) {
                 this.rotation = rotation;
             }

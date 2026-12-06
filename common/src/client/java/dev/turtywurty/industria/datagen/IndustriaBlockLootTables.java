@@ -139,7 +139,7 @@ public final class IndustriaBlockLootTables implements LootTableSubProvider {
         dropSelf(ModBlocks.DISTILLATION_TOWER.get());
 
         dropSelf(ModBlocks.KINETIC_DYNAMO.get());
-        dropSelf(ModBlocks.SHAFT.get());
+        dropSelf(ModBlocks.MECHANICAL_SHAFT.get());
         dropSelf(ModBlocks.GEARBOX.get());
         dropSelf(ModBlocks.WIND_MILL.get());
 

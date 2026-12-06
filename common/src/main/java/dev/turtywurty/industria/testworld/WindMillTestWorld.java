@@ -31,7 +31,7 @@ public final class WindMillTestWorld {
             }
         });
 
-        context.setBlock(0, 0, 1, ModBlocks.SHAFT.get().defaultBlockState()
+        context.setBlock(0, 0, 1, ModBlocks.MECHANICAL_SHAFT.get().defaultBlockState()
             .setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
         context.setBlock(0, 0, 2, ModBlocks.KINETIC_DYNAMO.get().defaultBlockState()
             .setValue(BlockStateProperties.FACING, Direction.SOUTH));

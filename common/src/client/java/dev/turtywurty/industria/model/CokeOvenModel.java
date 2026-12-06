@@ -17,7 +17,7 @@ public class CokeOvenModel extends Model<Void> {
     private final ModelPart bb_main;
 
     public CokeOvenModel(ModelPart root) {
-        super(root, RenderTypes::entitySolid);
+        super(root, RenderTypes::entityCutout);
         this.body = root.getChild("body");
         this.bb_main = root.getChild("bb_main");
     }
@@ -74,8 +74,12 @@ public class CokeOvenModel extends Model<Void> {
                 .texOffs(288, 120).addBox(-3.0F, -2.9F, 25.0F, 6.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(-21.0F, -3.0F, 8.0F, 0.0F, 3.1416F, 0.0F));
 
-        PartDefinition bb_main = partDefinition.addOrReplaceChild("bb_main", CubeListBuilder.create().texOffs(168, 300)
-            .addBox(-24.0F, -11.0F, -3.0F, 2.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)),
+        PartDefinition bb_main = partDefinition.addOrReplaceChild("bb_main",
+            CubeListBuilder.create()
+                .texOffs(168, 300).addBox(-24.0F, -11.0F, -3.0F, 2.0F, 6.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(159, 161).addBox(-12.0F, -14.0F, -22.0F, 24.0F, 6.0F, 2.0F, new CubeDeformation(0.0F))
+                .texOffs(136, 171).addBox(-12.0F, -15.0F, -23.0F, 24.0F, 1.0F, 21.0F, new CubeDeformation(0.0F))
+                .texOffs(101, 359).addBox(-12.0F, -14.0F, -23.0F, 24.0F, 6.0F, 2.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, 24.0F, 0.0F));
 
         PartDefinition cube_r3 = bb_main.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(132, 300)
@@ -83,7 +87,7 @@ public class CokeOvenModel extends Model<Void> {
             PartPose.offsetAndRotation(21.0F, -8.0F, 0.0F, 0.0F, 1.5708F, 0.0F));
 
         PartDefinition item_port_r1 = bb_main.addOrReplaceChild("item_port_r1", CubeListBuilder.create()
-            .texOffs(168, 300).addBox(-3.0F, -3.0F, -3.0F, 2.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)),
+            .texOffs(168, 312).addBox(-3.0F, -3.0F, -3.0F, 2.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(21.0F, -8.0F, 0.0F, 0.0F, 3.1416F, 0.0F));
 
         PartDefinition cube_r4 = bb_main.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(132, 300)

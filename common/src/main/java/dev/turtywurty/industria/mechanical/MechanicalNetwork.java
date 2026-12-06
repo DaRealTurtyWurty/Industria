@@ -47,8 +47,8 @@ public class MechanicalNetwork {
         return rotationRadians;
     }
 
-    public ShaftRotation getRotationSnapshot() {
-        return new ShaftRotation(rotationRadians, getState().rpm(), rotationGameTick);
+    public MechanicalShaftRotation getRotationSnapshot() {
+        return new MechanicalShaftRotation(rotationRadians, getState().rpm(), rotationGameTick);
     }
 
     public void tick(ServerLevel level) {

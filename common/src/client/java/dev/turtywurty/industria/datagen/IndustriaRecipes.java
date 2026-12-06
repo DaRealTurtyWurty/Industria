@@ -878,7 +878,7 @@ public final class IndustriaRecipes {
                     .unlockedBy(hasTag(ConventionalItemTags.REDSTONE_DUSTS), has(ConventionalItemTags.REDSTONE_DUSTS))
                     .save(output);
 
-                shaped(RecipeCategory.MISC, ModBlocks.SHAFT.get(), 4)
+                shaped(RecipeCategory.MISC, ModBlocks.MECHANICAL_SHAFT.get(), 4)
                     .pattern("SSS")
                     .define('S', ModItems.STEEL_INGOT.get())
                     .unlockedBy(getHasName(ModItems.STEEL_INGOT.get()), has(ModItems.STEEL_INGOT.get()))

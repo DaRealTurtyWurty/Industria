@@ -3,11 +3,91 @@
     {
       "apply": {
         "model": "industria:block/gearbox"
+      },
+      "when": {
+        "input": "east|west",
+        "output": "east|west"
       }
     },
     {
       "apply": {
-        "model": "industria:block/gearbox_input",
+        "model": "industria:block/gearbox",
+        "x": 90
+      },
+      "when": {
+        "input": "east|west",
+        "output": "down|up"
+      }
+    },
+    {
+      "apply": {
+        "model": "industria:block/gearbox"
+      },
+      "when": {
+        "input": "east|west",
+        "output": "north|south"
+      }
+    },
+    {
+      "apply": {
+        "model": "industria:block/gearbox",
+        "x": 90
+      },
+      "when": {
+        "input": "down|up",
+        "output": "east|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "industria:block/gearbox"
+      },
+      "when": {
+        "input": "down|up",
+        "output": "down|up"
+      }
+    },
+    {
+      "apply": {
+        "model": "industria:block/gearbox",
+        "z": 90
+      },
+      "when": {
+        "input": "down|up",
+        "output": "north|south"
+      }
+    },
+    {
+      "apply": {
+        "model": "industria:block/gearbox"
+      },
+      "when": {
+        "input": "north|south",
+        "output": "east|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "industria:block/gearbox",
+        "z": 90
+      },
+      "when": {
+        "input": "north|south",
+        "output": "down|up"
+      }
+    },
+    {
+      "apply": {
+        "model": "industria:block/gearbox"
+      },
+      "when": {
+        "input": "north|south",
+        "output": "north|south"
+      }
+    },
+    {
+      "apply": {
+        "model": "industria:block/gearbox_socket",
         "x": 90
       },
       "when": {
@@ -17,8 +97,8 @@
     },
     {
       "apply": {
-        "model": "industria:block/gearbox_output",
-        "z": 90
+        "model": "industria:block/gearbox_socket",
+        "x": 90
       },
       "when": {
         "input": "east|north|south|west",
@@ -27,7 +107,7 @@
     },
     {
       "apply": {
-        "model": "industria:block/gearbox_input",
+        "model": "industria:block/gearbox_socket",
         "x": 270
       },
       "when": {
@@ -37,8 +117,8 @@
     },
     {
       "apply": {
-        "model": "industria:block/gearbox_output",
-        "z": 270
+        "model": "industria:block/gearbox_socket",
+        "x": 270
       },
       "when": {
         "input": "east|north|south|west",
@@ -47,7 +127,7 @@
     },
     {
       "apply": {
-        "model": "industria:block/gearbox_input"
+        "model": "industria:block/gearbox_socket"
       },
       "when": {
         "input": "north",
@@ -56,8 +136,7 @@
     },
     {
       "apply": {
-        "model": "industria:block/gearbox_output",
-        "y": 270
+        "model": "industria:block/gearbox_socket"
       },
       "when": {
         "input": "down|east|up|west",
@@ -66,7 +145,7 @@
     },
     {
       "apply": {
-        "model": "industria:block/gearbox_input",
+        "model": "industria:block/gearbox_socket",
         "y": 180
       },
       "when": {
@@ -76,8 +155,8 @@
     },
     {
       "apply": {
-        "model": "industria:block/gearbox_output",
-        "y": 90
+        "model": "industria:block/gearbox_socket",
+        "y": 180
       },
       "when": {
         "input": "down|east|up|west",
@@ -86,7 +165,7 @@
     },
     {
       "apply": {
-        "model": "industria:block/gearbox_input",
+        "model": "industria:block/gearbox_socket",
         "y": 270
       },
       "when": {
@@ -96,8 +175,8 @@
     },
     {
       "apply": {
-        "model": "industria:block/gearbox_output",
-        "y": 180
+        "model": "industria:block/gearbox_socket",
+        "y": 270
       },
       "when": {
         "input": "down|north|south|up",
@@ -106,7 +185,7 @@
     },
     {
       "apply": {
-        "model": "industria:block/gearbox_input",
+        "model": "industria:block/gearbox_socket",
         "y": 90
       },
       "when": {
@@ -116,7 +195,8 @@
     },
     {
       "apply": {
-        "model": "industria:block/gearbox_output"
+        "model": "industria:block/gearbox_socket",
+        "y": 90
       },
       "when": {
         "input": "down|north|south|up",
